@@ -60,9 +60,9 @@ def test_fetch_trending_queries_each_topic_and_merges():
     # One request per topic, each with AND-safe qualifiers.
     assert mock_get.call_count == 2
     first_query = mock_get.call_args_list[0].kwargs["params"]["q"]
-    assert first_query == "topic:ai created:>2026-10-14"
+    assert first_query == "topic:ai created:>2026-11-11"
     second_query = mock_get.call_args_list[1].kwargs["params"]["q"]
-    assert second_query == "topic:llm created:>2026-10-14"
+    assert second_query == "topic:llm created:>2026-11-11"
     for call in mock_get.call_args_list:
         params = call.kwargs["params"]
         assert params["sort"] == "stars"

@@ -20,11 +20,10 @@ from app.logging.logger import logger
 GITHUB_API_BASE = "https://api.github.com"
 
 DEFAULT_TOPICS: tuple[str, ...] = (
-    "ai",
     "llm",
     "machine-learning",
-    "deep-learning",
     "agents",
+    "generative-ai",
 )
 
 

@@ -204,9 +204,6 @@ CONTENT:
                 api_key=self._api_key,
                 base_url=self._base_url,
                 temperature=0.3,
-                extra_body={
-                    "chat_template_kwargs": {"enable_thinking": False},
-                },
             )
             logger.info(f"ContentAnalyzer LLM initialized with model: {self._model}")
         return self._llm
@@ -222,9 +219,10 @@ CONTENT:
             category_str = "\n".join(f"- {c}" for c in categories)
         else:
             try:
+                from sqlalchemy.exc import SQLAlchemyError
+
                 from app.models.category import Category
                 from app.storage.db import SessionLocal
-                from sqlalchemy.exc import SQLAlchemyError
                 db = SessionLocal()
                 try:
                     db_categories = db.query(Category).filter(Category.is_active).all()
@@ -265,10 +263,7 @@ CONTENT:
         })
         logger.info(f"Content analysis completed for title: {title[:30]}...")
 
-
-        # Instead of returning a list of Pydantic objects, return a list of tuples
-        # to match what the pipeline code expects.
-        return [(r.title, r.summary, r.category) for r in response]
+        return response
 
     # =====================================================
     # Batch Processing Method
@@ -348,18 +343,17 @@ ContentAnalyzerInstance = _create_analyzer()
 # =====================================================
 
 if __name__ == "__main__":
+    import asyncio
 
-    analyzer = ContentAnalyzer(
-        api_key="YOUR_OPENAI_API_KEY"
-    )
+    analyzer = ContentAnalyzer()
 
-    result = analyzer.process_content(
+    result = asyncio.run(analyzer.process_content(
         title="LangChain Output Parser Guide",
         content="""
         LangChain output parsers help developers structure LLM responses
         into JSON, Pydantic models, and typed objects for reliable AI systems.
         """
-    )
+    ))
 
     print("\n========== FINAL OUTPUT ==========")
     print("Title:", result.title)
