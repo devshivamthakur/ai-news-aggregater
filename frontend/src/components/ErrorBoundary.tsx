@@ -78,13 +78,13 @@ export default class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div className="card animate-pop-in w-full max-w-md border-0 text-center shadow-2xl">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-50 to-red-100">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
             <AlertTriangle className="h-8 w-8 text-red-600" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-stone-900">
             {chunk ? "Just a hiccup" : "Something went wrong"}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
             {chunk
               ? "A part of the page didn't load — this usually happens during a quick reload. Reload once to carry on."
               : error?.message || "Something unexpected happened. Please try again."}

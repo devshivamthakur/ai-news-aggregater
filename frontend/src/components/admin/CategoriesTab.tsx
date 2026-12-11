@@ -66,8 +66,8 @@ export default function CategoriesTab({
             <Tag className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Topics</h2>
-            <p className="text-xs text-slate-400">How stories are grouped for readers</p>
+            <h2 className="text-lg font-semibold text-stone-900">Topics</h2>
+            <p className="text-xs text-stone-400">How stories are grouped for readers</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -87,10 +87,10 @@ export default function CategoriesTab({
       </div>
 
       {showAdd && (
-        <form onSubmit={handleSubmit} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-slate-50 p-4">
+        <form onSubmit={handleSubmit} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-stone-50 p-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Topic name</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700">Topic name</label>
               <input
                 type="text"
                 value={newCategory.name}
@@ -101,7 +101,7 @@ export default function CategoriesTab({
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Description</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700">Description</label>
               <input
                 type="text"
                 value={newCategory.description}
@@ -135,12 +135,12 @@ export default function CategoriesTab({
           {categories.map((category) => (
             <div
               key={category.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 transition-colors hover:bg-slate-100/70"
+              className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 p-3 transition-colors hover:bg-stone-100/70"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-900">{category.name}</p>
+                <p className="truncate text-sm font-medium text-stone-900">{category.name}</p>
                 {category.description && (
-                  <p className="truncate text-xs text-slate-400">{category.description}</p>
+                  <p className="truncate text-xs text-stone-400">{category.description}</p>
                 )}
               </div>
               <div className="flex flex-shrink-0 items-center gap-4">
@@ -151,7 +151,7 @@ export default function CategoriesTab({
                     "badge cursor-pointer ring-1 ring-inset transition-opacity disabled:opacity-50",
                     category.is_active
                       ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
-                      : "bg-slate-100 text-slate-600 ring-slate-200"
+                      : "bg-stone-100 text-stone-600 ring-stone-200"
                   )}
                 >
                   {togglingId === category.id
@@ -163,7 +163,7 @@ export default function CategoriesTab({
                 <button
                   onClick={() => onDeleteCategory(category.id)}
                   disabled={deletingId === category.id}
-                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
+                  className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
                   aria-label={`Delete ${category.name}`}
                 >
                   <Trash2 className={cn("h-4 w-4", deletingId === category.id && "animate-pulse")} />

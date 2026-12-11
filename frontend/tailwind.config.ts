@@ -1,11 +1,11 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Design tokens for the app.
+ * Design tokens.
  *
- * `brand` is the primary indigo family (trustworthy, modern).
- * `accent` is the warm coral/orange family (friendly, energetic).
- * Together they give the UI a soft "sunrise" feel without relying on jargon.
+ * `brand` is a deep forest green — calm, editorial, trustworthy.
+ * `accent` is a citrus lime — the "pulse", used sparingly for energy.
+ * Neutrals lean warm (stone/paper) rather than cold slate.
  */
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
@@ -13,33 +13,39 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: "#eef2ff",
-          100: "#e0e7ff",
-          200: "#c7d2fe",
-          300: "#a5b4fc",
-          400: "#818cf8",
-          500: "#6366f1",
-          600: "#4f46e5",
-          700: "#4338ca",
-          800: "#3730a3",
-          900: "#312e81",
-          950: "#1e1b4b",
+          50: "#f2f7f4",
+          100: "#e2efe8",
+          200: "#c6ddd0",
+          300: "#9cc4ad",
+          400: "#6ea689",
+          500: "#4a886b",
+          600: "#2f6f56",
+          700: "#265a47",
+          800: "#20493a",
+          900: "#1b3c31",
+          950: "#0f241d",
         },
         accent: {
-          50: "#fff7ed",
-          100: "#ffedd5",
-          200: "#fed7aa",
-          300: "#fdba74",
-          400: "#fb923c",
-          500: "#f97316",
-          600: "#ea580c",
-          700: "#c2410c",
-          800: "#9a3412",
-          900: "#7c2d12",
+          50: "#fbfce9",
+          100: "#f5f8c9",
+          200: "#ebf197",
+          300: "#dce85a",
+          400: "#cddb2f",
+          500: "#b4c41a",
+          600: "#8d9c12",
+          700: "#6a7712",
+          800: "#555e16",
+          900: "#485017",
+        },
+        paper: {
+          DEFAULT: "#faf9f6",
+          warm: "#f6f4ef",
+          ink: "#1c1f1c",
         },
       },
       fontFamily: {
         sans: [
+          '"DM Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
@@ -48,15 +54,25 @@ const config: Config = {
           "Arial",
           "sans-serif",
         ],
+        display: [
+          '"Instrument Serif"',
+          "Georgia",
+          '"Times New Roman"',
+          "serif",
+        ],
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.14)",
-        "card-hover": "0 24px 48px -16px rgb(79 70 229 / 0.20)",
-        glow: "0 12px 40px -10px rgb(79 70 229 / 0.45)",
-        soft: "0 2px 10px -2px rgb(15 23 42 / 0.08)",
+        card: "0 1px 2px 0 rgb(28 31 28 / 0.03), 0 8px 24px -12px rgb(28 31 28 / 0.10)",
+        "card-hover": "0 20px 40px -16px rgb(31 92 69 / 0.18)",
+        glow: "0 10px 32px -10px rgb(47 111 86 / 0.35)",
+        soft: "0 2px 8px -2px rgb(28 31 28 / 0.08)",
       },
       maxWidth: {
         content: "72rem",
+      },
+      borderRadius: {
+        "2xl": "1rem",
+        "3xl": "1.5rem",
       },
     },
   },

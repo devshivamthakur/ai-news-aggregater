@@ -149,12 +149,12 @@ export default function NewsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-700 text-accent-200 shadow-soft">
               <Newspaper className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900">Your news</h1>
-              <p className="mt-0.5 text-slate-500">
+              <h1 className="text-3xl font-bold tracking-tight text-stone-900">Your news</h1>
+              <p className="mt-0.5 text-stone-500">
                 {totalItems > 0
                   ? `${totalItems.toLocaleString()} stories worth your time`
                   : "Here's what's worth your time today."}
@@ -175,7 +175,7 @@ export default function NewsPage() {
       {/* Filters */}
       <div className="card flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             type="text"
             placeholder="Search stories…"
@@ -187,7 +187,7 @@ export default function NewsPage() {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-stone-400 transition-colors hover:text-stone-600"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -197,7 +197,7 @@ export default function NewsPage() {
 
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Filter className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Filter className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -211,7 +211,7 @@ export default function NewsPage() {
                 </option>
               ))}
             </select>
-            <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 rotate-90 text-slate-400" />
+            <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 rotate-90 text-stone-400" />
           </div>
           {hasFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
@@ -269,7 +269,7 @@ export default function NewsPage() {
                 className="card card-hover group flex items-start gap-5"
               >
                 {item.image_url && (
-                  <div className="relative hidden h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:block">
+                  <div className="relative hidden h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:block">
                     <img
                       src={item.image_url}
                       alt={item.title}
@@ -285,14 +285,14 @@ export default function NewsPage() {
                     {item.category && <span className="badge-green">{item.category}</span>}
                     {item.news_type && <span className="badge-gray">{item.news_type}</span>}
                     {item.reading_time_minutes ? (
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs text-stone-400">
                         <Clock className="h-3 w-3" />
                         {item.reading_time_minutes} min read
                       </span>
                     ) : null}
                   </div>
 
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-lg font-semibold text-stone-900">
                     <a
                       href={item.url}
                       target="_blank"
@@ -305,12 +305,12 @@ export default function NewsPage() {
                   </h2>
 
                   {item.summary && (
-                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-stone-600">
                       {item.summary}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-400">
                     {item.author && <span>By {item.author}</span>}
                     {item.published_at && (
                       <span>{new Date(item.published_at).toLocaleDateString()}</span>
@@ -345,7 +345,7 @@ export default function NewsPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-slate-500 tabular-nums">
+              <span className="text-sm text-stone-500 tabular-nums">
                 Page {page} of {totalPages} · {totalItems.toLocaleString()} stories
               </span>
               <Button

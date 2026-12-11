@@ -61,7 +61,7 @@ export default function SourcesTab({
       ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
       : status === "error"
         ? "bg-red-50 text-red-700 ring-red-100"
-        : "bg-slate-100 text-slate-600 ring-slate-200";
+        : "bg-stone-100 text-stone-600 ring-stone-200";
 
   return (
     <div className="card">
@@ -71,8 +71,8 @@ export default function SourcesTab({
             <Rss className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Sources we follow</h2>
-            <p className="text-xs text-slate-400">Where the stories come from</p>
+            <h2 className="text-lg font-semibold text-stone-900">Sources we follow</h2>
+            <p className="text-xs text-stone-400">Where the stories come from</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -92,10 +92,10 @@ export default function SourcesTab({
       </div>
 
       {showAdd && (
-        <form onSubmit={handleSubmit} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-slate-50 p-4">
+        <form onSubmit={handleSubmit} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-stone-50 p-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Type</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700">Type</label>
               <select
                 value={newSource.source_type}
                 onChange={(e) =>
@@ -109,7 +109,7 @@ export default function SourcesTab({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Display name</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700">Display name</label>
               <input
                 type="text"
                 value={newSource.display_name}
@@ -121,7 +121,7 @@ export default function SourcesTab({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-sm font-medium text-stone-700">
               {newSource.source_type === "rss"
                 ? "RSS URL"
                 : newSource.source_type === "medium"
@@ -167,7 +167,7 @@ export default function SourcesTab({
           {sources.map((source) => (
             <div
               key={source.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 transition-colors hover:bg-slate-100/70"
+              className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 p-3 transition-colors hover:bg-stone-100/70"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
@@ -181,14 +181,14 @@ export default function SourcesTab({
                   {source.source_type}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">{source.display_name}</p>
-                  <p className="max-w-md truncate text-xs text-slate-400">{source.identifier}</p>
+                  <p className="truncate text-sm font-medium text-stone-900">{source.display_name}</p>
+                  <p className="max-w-md truncate text-xs text-stone-400">{source.identifier}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-stone-400">
                       Fetched {source.total_fetches || 0} times
                     </span>
                     {source.last_fetched_at && (
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                      <span className="inline-flex items-center gap-1 text-xs text-stone-400">
                         <CalendarDays className="h-3 w-3" />
                         {new Date(source.last_fetched_at).toLocaleDateString()}
                       </span>
@@ -208,7 +208,7 @@ export default function SourcesTab({
                 <button
                   onClick={() => onDeleteSource(source.id)}
                   disabled={deletingId === source.id}
-                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
+                  className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
                   aria-label={`Delete ${source.display_name}`}
                 >
                   <Trash2 className={cn("h-4 w-4", deletingId === source.id && "animate-pulse")} />

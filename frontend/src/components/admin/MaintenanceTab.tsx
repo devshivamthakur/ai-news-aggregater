@@ -15,8 +15,8 @@ export default function MaintenanceTab({ isDeletingNews = false, onDeleteAllNews
           <Trash2 className="h-4 w-4" />
         </span>
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Maintenance</h2>
-          <p className="text-xs text-slate-400">Big, rarely used actions</p>
+          <h2 className="text-lg font-semibold text-stone-900">Maintenance</h2>
+          <p className="text-xs text-stone-400">Big, rarely used actions</p>
         </div>
       </div>
 
@@ -26,9 +26,9 @@ export default function MaintenanceTab({ isDeletingNews = false, onDeleteAllNews
             <div className="max-w-xl">
               <div className="mb-1.5 flex items-center gap-2">
                 <Newspaper className="h-4 w-4 text-red-600" />
-                <h3 className="font-semibold text-slate-900">Clear every story</h3>
+                <h3 className="font-semibold text-stone-900">Clear every story</h3>
               </div>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-stone-600">
                 Remove all collected stories from the archive. Their summaries and brief history go
                 too, and it can&apos;t be undone.
               </p>

@@ -49,7 +49,7 @@ function Switch({ checked, onChange, disabled }: { checked: boolean; onChange: (
       disabled={disabled}
       className={cn(
         "relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-brand-600" : "bg-slate-200"
+        checked ? "bg-brand-600" : "bg-stone-200"
       )}
     >
       <span
@@ -212,17 +212,17 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-4xl animate-fade-in space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-700 text-accent-200 shadow-soft">
           <SettingsIcon className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Settings</h1>
-          <p className="mt-0.5 text-slate-500">Manage your account and your daily brief.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900">Settings</h1>
+          <p className="mt-0.5 text-stone-500">Manage your account and your daily brief.</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
         {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => (
           <button
             key={tab.id}
@@ -230,8 +230,8 @@ export default function SettingsPage() {
             className={cn(
               "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200",
               activeTab === tab.id
-                ? "bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-soft"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-brand-700 text-white shadow-soft"
+                : "text-stone-600 hover:bg-stone-100"
             )}
           >
             {tab.icon}
@@ -244,23 +244,23 @@ export default function SettingsPage() {
       {activeTab === "profile" && (
         <div className="space-y-6">
           <div className="card">
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold text-stone-900">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                 <UserIcon className="h-4 w-4" />
               </span>
               Your profile
             </h2>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100">
               <div className="flex items-center justify-between py-3">
-                <p className="text-sm text-slate-500">Name</p>
-                <p className="font-medium text-slate-900">{user?.name || "Not set"}</p>
+                <p className="text-sm text-stone-500">Name</p>
+                <p className="font-medium text-stone-900">{user?.name || "Not set"}</p>
               </div>
               <div className="flex items-center justify-between py-3">
-                <p className="text-sm text-slate-500">Email</p>
-                <p className="font-medium text-slate-900">{user?.email}</p>
+                <p className="text-sm text-stone-500">Email</p>
+                <p className="font-medium text-stone-900">{user?.email}</p>
               </div>
               <div className="flex items-center justify-between py-3">
-                <p className="text-sm text-slate-500">Role</p>
+                <p className="text-sm text-stone-500">Role</p>
                 <span className="badge-brand">{user?.role}</span>
               </div>
             </div>
@@ -268,7 +268,7 @@ export default function SettingsPage() {
 
           {/* Subscription */}
           <div className="card">
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold text-stone-900">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                 <Mail className="h-4 w-4" />
               </span>
@@ -276,8 +276,8 @@ export default function SettingsPage() {
             </h2>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-medium text-slate-900">Email me my brief</p>
-                <p className="text-sm text-slate-500">A short, friendly summary in your inbox</p>
+                <p className="font-medium text-stone-900">Email me my brief</p>
+                <p className="text-sm text-stone-500">A short, friendly summary in your inbox</p>
               </div>
               <Switch
                 checked={!!user?.digest_subscribed}
@@ -286,10 +286,10 @@ export default function SettingsPage() {
               />
             </div>
             {user?.digest_subscribed && (
-              <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500">
+              <div className="mt-4 flex items-center gap-2 border-t border-stone-100 pt-4 text-sm text-stone-500">
                 <Bell className="h-4 w-4 text-brand-500" />
                 Arrives{" "}
-                <span className="font-medium text-slate-900">{user?.digest_frequency || "daily"}</span>
+                <span className="font-medium text-stone-900">{user?.digest_frequency || "daily"}</span>
               </div>
             )}
           </div>
@@ -299,13 +299,13 @@ export default function SettingsPage() {
       {/* Interests Tab */}
       {activeTab === "interests" && (
         <div className="card">
-          <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold text-slate-900">
+          <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold text-stone-900">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
               <Tag className="h-4 w-4" />
             </span>
             Topics you love
           </h2>
-          <p className="mb-5 text-sm text-slate-500">
+          <p className="mb-5 text-sm text-stone-500">
             Pick the subjects you care about — we&apos;ll shape your news feed and briefs around them.
           </p>
 
@@ -326,8 +326,8 @@ export default function SettingsPage() {
                     className={cn(
                       "rounded-full px-4 py-2 text-sm font-medium transition-all duration-200",
                       active
-                        ? "bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-soft"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        ? "bg-brand-700 text-white shadow-soft"
+                        : "bg-stone-100 text-stone-700 hover:bg-stone-200"
                     )}
                     aria-pressed={active}
                   >
@@ -338,8 +338,8 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-            <p className="text-sm text-slate-400">{selectedInterests.length} topics selected</p>
+          <div className="flex items-center justify-between border-t border-stone-100 pt-4">
+            <p className="text-sm text-stone-400">{selectedInterests.length} topics selected</p>
             <Button size="sm" onClick={handleSaveInterests} loading={pending === "save-interests"}>
               Save topics
             </Button>
@@ -351,7 +351,7 @@ export default function SettingsPage() {
       {isAdmin && activeTab === "sources" && (
         <div className="card">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-stone-900">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                 <Rss className="h-4 w-4" />
               </span>
@@ -378,10 +378,10 @@ export default function SettingsPage() {
           </div>
 
           {showAddSource && (
-            <form onSubmit={handleAddSource} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-slate-50 p-4">
+            <form onSubmit={handleAddSource} className="animate-fade-in mb-4 space-y-3 rounded-xl bg-stone-50 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Type</label>
+                  <label className="mb-1 block text-sm font-medium text-stone-700">Type</label>
                   <select
                     value={newSource.source_type}
                     onChange={(e) =>
@@ -395,7 +395,7 @@ export default function SettingsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Display name</label>
+                  <label className="mb-1 block text-sm font-medium text-stone-700">Display name</label>
                   <input
                     type="text"
                     value={newSource.display_name}
@@ -407,7 +407,7 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
+                <label className="mb-1 block text-sm font-medium text-stone-700">
                   {newSource.source_type === "rss"
                     ? "RSS URL"
                     : newSource.source_type === "medium"
@@ -448,7 +448,7 @@ export default function SettingsPage() {
           {isLoading ? (
             <ListRowSkeleton rows={4} />
           ) : sources.length === 0 ? (
-            <p className="py-8 text-center text-slate-500">
+            <p className="py-8 text-center text-stone-500">
               No sources configured yet. Add one above or sync the defaults.
             </p>
           ) : (
@@ -458,7 +458,7 @@ export default function SettingsPage() {
                 return (
                   <div
                     key={source.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 p-3 transition-colors hover:bg-slate-100/70"
+                    className="flex items-center justify-between rounded-xl bg-stone-50 p-3 transition-colors hover:bg-stone-100/70"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
@@ -470,10 +470,10 @@ export default function SettingsPage() {
                         {source.source_type}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900">{source.display_name}</p>
-                        <p className="max-w-xs truncate text-xs text-slate-400">{source.identifier}</p>
+                        <p className="truncate text-sm font-medium text-stone-900">{source.display_name}</p>
+                        <p className="max-w-xs truncate text-xs text-stone-400">{source.identifier}</p>
                         <div className="mt-1 flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                          <span className="inline-flex items-center gap-1 text-xs text-stone-400">
                             <Clock className="h-3 w-3" />
                             {source.total_fetches || 0} fetches
                           </span>
@@ -495,7 +495,7 @@ export default function SettingsPage() {
                       <button
                         onClick={() => setConfirmDeleteId(source.id)}
                         disabled={deleting}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
+                        className="rounded-lg p-1.5 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
                         aria-label={`Delete ${source.display_name}`}
                       >
                         <Trash2 className={cn("h-4 w-4", deleting && "animate-pulse")} />

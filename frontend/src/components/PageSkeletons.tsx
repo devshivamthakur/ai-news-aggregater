@@ -31,7 +31,7 @@ export function SettingsPageSkeleton() {
   return (
     <div className="mx-auto max-w-4xl space-y-6" aria-busy="true" aria-label="Loading settings">
       <Skeleton className="h-9 w-48" />
-      <div className="flex gap-1 rounded-2xl border border-slate-200 bg-white p-1.5">
+      <div className="flex gap-1 rounded-2xl border border-stone-200 bg-white p-1.5">
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-9 flex-1 rounded-xl" />
         ))}

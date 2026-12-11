@@ -277,12 +277,12 @@ export default function AdminPage() {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-700 text-accent-200 shadow-soft">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Admin dashboard</h1>
-            <p className="mt-0.5 text-slate-500">Keep an eye on readers, sources and jobs.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-stone-900">Admin dashboard</h1>
+            <p className="mt-0.5 text-stone-500">Keep an eye on readers, sources and jobs.</p>
           </div>
         </div>
         <Button

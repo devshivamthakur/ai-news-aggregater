@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -19,7 +18,6 @@ import {
   Layers,
   Mail,
   Newspaper,
-  PlayCircle,
   Quote,
   Rss,
   Shield,
@@ -51,9 +49,9 @@ const SOURCES = [
 ];
 
 const STATS = [
-  { value: 50, suffix: "+", label: "Sources we follow", note: "blogs, videos & more" },
-  { value: 10, suffix: "K+", label: "Stories read daily", note: "so you don't have to" },
-  { value: 500, suffix: "+", label: "Happy readers", note: "and counting" },
+  { value: 50, suffix: "+", label: "Sources followed", note: "blogs, videos and news sites" },
+  { value: 10, suffix: "k+", label: "Stories read daily", note: "so you don't have to" },
+  { value: 500, suffix: "+", label: "Readers", note: "getting a calmer brief" },
   { value: 5, suffix: " min", label: "To catch up", note: "most mornings" },
 ];
 
@@ -61,26 +59,26 @@ const STEPS = [
   {
     icon: Heart,
     step: "01",
-    title: "Pick what you love",
-    body: "Choose the topics you care about — from space to startups — and we'll tune your feed to match.",
+    title: "Pick what you care about",
+    body: "Choose the topics you want to follow — from space to startups — and your feed tunes itself to match.",
     tags: ["AI", "Science", "Startups", "Design"],
     tint: "brand" as const,
   },
   {
     icon: Rss,
     step: "02",
-    title: "We do the reading",
-    body: "Every day we scan your sources and pull out the stories actually worth your time. No filler.",
+    title: "We read the rest",
+    body: "Every day AI Pulse scans your sources and pulls out the stories actually worth your time.",
     tags: ["Blogs", "Videos", "Newsletters"],
-    tint: "accent" as const,
+    tint: "moss" as const,
   },
   {
     icon: Mail,
     step: "03",
-    title: "Get a short brief",
-    body: "A friendly email lands in your inbox — ready to skim in minutes, on whatever schedule you like.",
+    title: "A short brief arrives",
+    body: "A calm, skimmable email lands in your inbox — ready in minutes, on the schedule you pick.",
     tags: ["Daily", "Weekly", "Instant"],
-    tint: "green" as const,
+    tint: "citrus" as const,
   },
 ];
 
@@ -113,14 +111,14 @@ const FEATURES = [
   {
     icon: Shield,
     title: "Private by default",
-    body: "Your interests stay yours. No tracking, no ads, and no selling your data — ever.",
+    body: "Your interests stay yours. No ads, no tracking, and no selling your data.",
   },
 ];
 
 const WHY = [
   {
     title: "Save hours every week",
-    body: "Stop opening ten tabs to catch up. We bring the day's news to one quiet place.",
+    body: "Stop opening ten tabs to catch up. The day's news comes to one quiet place.",
   },
   {
     title: "No noise, just signal",
@@ -141,7 +139,7 @@ const TESTIMONIALS = [
     quote:
       "I used to spend an hour every morning catching up. Now it takes five minutes — and I actually remember what I read.",
     name: "Priya S.",
-    role: "Product Lead",
+    role: "Product lead",
     initials: "PS",
   },
   {
@@ -190,10 +188,10 @@ function TrustRow() {
     { icon: Heart, label: "No spam, ever" },
   ];
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-stone-500 lg:justify-start">
       {items.map((item) => (
         <span key={item.label} className="inline-flex items-center gap-1.5">
-          <item.icon className="h-4 w-4 text-brand-500" />
+          <item.icon className="h-4 w-4 text-brand-600" />
           {item.label}
         </span>
       ))}
@@ -209,25 +207,27 @@ function DigestPreview() {
   ];
 
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      {/* Ambient glow behind the card */}
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-500/20 via-brand-400/10 to-accent-400/20 blur-2xl" />
+    <div className="relative mx-auto w-full max-w-[30rem]">
+      {/* Soft ambient glow behind the card */}
+      <div className="absolute -inset-8 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-100/50 via-transparent to-accent-100/40 blur-2xl" />
 
-      <div className="glass animate-float rounded-3xl p-5 shadow-card-hover">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
-            <Mail className="h-5 w-5" />
+      <div className="animate-float rounded-[1.5rem] border border-stone-200/70 bg-white/95 p-5 shadow-[0_16px_40px_-20px_rgba(28,31,28,0.16)] backdrop-blur-sm sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-700 text-accent-300">
+              <Mail className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-stone-900">Your morning brief</p>
+              <p className="text-xs text-stone-500">Friday, 11 Dec · 3 min read</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-900">Your morning brief</p>
-            <p className="text-xs text-slate-500">Today · 3 min read</p>
-          </div>
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-700 ring-1 ring-inset ring-accent-100">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-accent-400" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-100 px-2.5 py-1 text-[11px] font-semibold text-brand-900 ring-1 ring-inset ring-accent-300/60">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-brand-500" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-600" />
             </span>
-            New
+            Fresh
           </span>
         </div>
 
@@ -235,35 +235,35 @@ function DigestPreview() {
           {stories.map((story) => (
             <div
               key={story.title}
-              className="flex items-start gap-3 rounded-xl border border-slate-100 bg-white/70 p-3 transition-colors hover:border-brand-100"
+              className="flex items-start gap-3 rounded-xl border border-stone-100 bg-stone-50/60 p-3 transition-colors hover:border-brand-200 hover:bg-white"
             >
-              <span className={cn("mt-0.5", story.tagClass)}>{story.tag}</span>
+              <span className={cn("mt-0.5 shrink-0", story.tagClass)}>{story.tag}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-800">{story.title}</p>
-                <p className="text-xs text-slate-400">{story.source}</p>
+                <p className="text-sm font-medium leading-snug text-stone-800">{story.title}</p>
+                <p className="mt-0.5 text-xs text-stone-400">{story.source}</p>
               </div>
-              <ArrowUpRight className="h-4 w-4 flex-shrink-0 text-slate-300" />
+              <ArrowUpRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-stone-300" />
             </div>
           ))}
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-          <span className="text-xs text-slate-500">Curated for you</span>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
+        <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-4">
+          <span className="text-xs text-stone-500">Curated for you, every morning</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
             Read brief <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </div>
       </div>
 
       {/* Floating chips */}
-      <div className="animate-float-slow absolute -left-6 top-6 hidden rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur sm:block">
+      <div className="animate-float-slow absolute -left-4 top-8 hidden rounded-full border border-stone-200/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-card backdrop-blur sm:block">
         <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-brand-500" /> AI
+          <Sparkles className="h-3.5 w-3.5 text-brand-600" /> AI & tech
         </span>
       </div>
-      <div className="animate-float absolute -right-5 bottom-10 hidden rounded-full border border-white/60 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-card backdrop-blur [animation-delay:1.2s] sm:block">
+      <div className="animate-float absolute -right-3 bottom-12 hidden rounded-full border border-stone-200/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-stone-700 shadow-card backdrop-blur [animation-delay:1.4s] sm:block">
         <span className="inline-flex items-center gap-1.5">
-          <PlayCircle className="h-3.5 w-3.5 text-accent-500" /> Videos
+          <Clock className="h-3.5 w-3.5 text-brand-600" /> 5 min read
         </span>
       </div>
     </div>
@@ -274,15 +274,15 @@ function SourceTicker() {
   const row = [...SOURCES, ...SOURCES];
   return (
     <div className="relative overflow-hidden py-2">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-slate-50 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-slate-50 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#fcfcfa] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-[#fcfcfa] to-transparent" />
       <div className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
         {row.map((source, i) => (
           <span
             key={`${source}-${i}`}
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-white/80 px-4 py-2 text-sm font-medium text-stone-600"
           >
-            <Newspaper className="h-3.5 w-3.5 text-brand-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
             {source}
           </span>
         ))}
@@ -305,8 +305,8 @@ function FaqItem({
   return (
     <div
       className={cn(
-        "card overflow-hidden p-0 transition-all duration-300",
-        open ? "border-brand-200 shadow-card-hover" : "hover:border-slate-300"
+        "overflow-hidden rounded-2xl border bg-white transition-all duration-300",
+        open ? "border-brand-200 shadow-card" : "border-stone-200/80 hover:border-stone-300"
       )}
     >
       <button
@@ -315,11 +315,11 @@ function FaqItem({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
       >
-        <span className="text-base font-semibold text-slate-900">{q}</span>
+        <span className="text-base font-semibold text-stone-900">{q}</span>
         <span
           className={cn(
-            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-all duration-300",
-            open && "rotate-180 bg-brand-100 text-brand-700"
+            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-500 transition-all duration-300",
+            open && "rotate-180 bg-brand-100 text-brand-800"
           )}
         >
           <ChevronDown className="h-4 w-4" />
@@ -332,7 +332,7 @@ function FaqItem({
         )}
       >
         <div className="overflow-hidden">
-          <p className="px-6 pb-5 text-sm leading-relaxed text-slate-600">{a}</p>
+          <p className="px-6 pb-5 text-sm leading-relaxed text-stone-600">{a}</p>
         </div>
       </div>
     </div>
@@ -348,62 +348,59 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-24 pb-8">
       {/* ============ HERO ============ */}
-      <section className="relative overflow-hidden pt-10">
-        {/* Animated gradient blooms — clipped by their own layer and faded to
-            transparent on all four sides, so the container's `overflow-hidden`
-            never shows up as a hard-edged rectangle. */}
+      <section className="relative overflow-hidden pt-8 sm:pt-12">
+        {/* Warm ambient wash */}
         <div className="mask-fade-x pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="mask-fade-y relative h-full w-full">
-            <div className="animate-blob absolute -left-72 -top-80 h-[46rem] w-[46rem] rounded-full bg-brand-300/40 blur-[120px]" />
-            <div className="animate-blob absolute -right-80 -top-20 h-[42rem] w-[42rem] rounded-full bg-accent-300/35 blur-[120px] [animation-delay:3s]" />
-            <div className="animate-blob absolute -bottom-96 left-1/4 h-[38rem] w-[38rem] rounded-full bg-fuchsia-300/30 blur-[120px] [animation-delay:6s]" />
-            <div className="dot-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
+            <div className="animate-blob absolute -left-48 -top-56 h-[38rem] w-[38rem] rounded-full bg-brand-100/50 blur-[110px]" />
+            <div className="animate-blob absolute -right-56 top-0 h-[32rem] w-[32rem] rounded-full bg-accent-100/50 blur-[110px] [animation-delay:4s]" />
+            <div className="animate-blob absolute -bottom-72 left-1/3 h-[28rem] w-[28rem] rounded-full bg-white/60 blur-[100px] [animation-delay:7s]" />
+            <div className="dot-grid absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
           </div>
         </div>
 
-        <div className="mx-auto grid max-w-7xl items-center gap-14 py-14 lg:grid-cols-2 lg:py-20">
+        <div className="grid items-center gap-14 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:py-16">
           <div className="text-center lg:text-left">
             <Reveal>
               <span className="section-eyebrow">
-                <Sparkles className="h-3.5 w-3.5" />
-                Your personal news assistant
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-400" />
+                Your personal news brief
               </span>
             </Reveal>
 
             <Reveal delay={80}>
-              <h1 className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                Never miss the news
-                <br />
-                that <span className="gradient-text-animated">matters to&nbsp;you</span>
+              <h1 className="mt-6 font-display text-[2.75rem] leading-[0.95] tracking-tight text-stone-900 sm:text-6xl lg:text-[4.5rem]">
+                The news you care about.
+                <span className="mt-2 block text-brand-700 italic">None of the noise.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={160}>
-              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-600 lg:mx-0">
-                AI Pulse reads hundreds of stories every day and sends you a short, friendly brief on
-                the topics you love. Set up takes less than two minutes — and it&apos;s free.
+              <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-stone-600 lg:mx-0">
+                AI Pulse reads hundreds of stories every day and sends you a short, friendly brief
+                on the topics you love. Set up in two minutes. Free to start.
               </p>
             </Reveal>
 
             <Reveal delay={240}>
-              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
+              <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
                 {isAuthenticated ? (
                   <>
-                    <Link to="/news" className="btn-primary px-6 py-3 text-base">
-                      Open my news <ArrowRight className="h-5 w-5" />
+                    <Link to="/news" className="btn-primary px-7 py-3.5 text-base">
+                      Open my feed <ArrowRight className="h-5 w-5" />
                     </Link>
-                    <Link to="/settings" className="btn-secondary px-6 py-3 text-base">
+                    <Link to="/settings" className="btn-secondary px-7 py-3.5 text-base">
                       My settings
                     </Link>
                   </>
                 ) : (
                   <>
-                    <Link to="/register" className="btn-primary px-6 py-3 text-base">
-                      Start for free <ArrowRight className="h-5 w-5" />
+                    <Link to="/register" className="btn-primary px-7 py-3.5 text-base">
+                      Get your free brief <ArrowRight className="h-5 w-5" />
                     </Link>
-                    <Link to="/login" className="btn-secondary px-6 py-3 text-base">
+                    <Link to="/login" className="btn-secondary px-7 py-3.5 text-base">
                       I have an account
                     </Link>
                   </>
@@ -425,10 +422,10 @@ export default function HomePage() {
       </section>
 
       {/* ============ SOURCE TICKER ============ */}
-      <section className="border-y border-slate-200/70 bg-slate-50/60">
+      <section className="-mx-4 border-y border-stone-200/70 bg-white/50 sm:-mx-6 lg:-mx-8">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="mb-5 text-center text-xs font-semibold uppercase tracking-widest text-slate-400">
-            Following stories from sources you trust
+          <p className="mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">
+            Stories gathered from sources you trust
           </p>
           <SourceTicker />
         </div>
@@ -440,11 +437,11 @@ export default function HomePage() {
           {STATS.map((stat, i) => (
             <Reveal key={stat.label} delay={i * 90}>
               <div className="card card-hover h-full text-center">
-                <div className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
+                <div className="font-display text-4xl tracking-tight text-stone-900 sm:text-5xl">
                   <CountUp end={stat.value} suffix={stat.suffix} />
                 </div>
-                <p className="mt-1 text-sm font-semibold text-slate-700">{stat.label}</p>
-                <p className="text-xs text-slate-400">{stat.note}</p>
+                <p className="mt-2 text-sm font-semibold text-stone-800">{stat.label}</p>
+                <p className="mt-0.5 text-xs text-stone-500">{stat.note}</p>
               </div>
             </Reveal>
           ))}
@@ -455,49 +452,48 @@ export default function HomePage() {
       <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow">How it works</span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Three easy steps to a calmer inbox
+          <h2 className="mt-5 font-display text-4xl tracking-tight text-stone-900 sm:text-5xl">
+            Three steps to a calmer inbox
           </h2>
-          <p className="mt-3 text-slate-600">
-            No feeds to configure, no settings to drown in. Just tell us what you like and we handle the rest.
+          <p className="mt-4 text-lg leading-relaxed text-stone-600">
+            No feeds to configure, no settings to drown in. Tell us what you like and we handle the rest.
           </p>
         </Reveal>
 
-        <div className="relative mt-14 grid gap-8 md:grid-cols-3">
-          {/* Connector line */}
-          <div className="absolute left-0 right-0 top-10 hidden h-px bg-gradient-to-r from-brand-200 via-accent-200 to-brand-200 md:block" />
+        <div className="relative mt-14 grid gap-6 md:grid-cols-3">
+          <div className="absolute left-[16%] right-[16%] top-12 hidden h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent md:block" />
 
           {STEPS.map((step, i) => {
             const tintStyles =
               step.tint === "brand"
-                ? "from-brand-500 to-brand-700"
-                : step.tint === "accent"
-                  ? "from-accent-400 to-accent-600"
-                  : "from-emerald-500 to-emerald-600";
+                ? "bg-brand-700 text-accent-200"
+                : step.tint === "moss"
+                  ? "bg-brand-100 text-brand-800 ring-1 ring-inset ring-brand-200"
+                  : "bg-accent-200 text-brand-900 ring-1 ring-inset ring-accent-300/70";
             const tagStyles =
               step.tint === "brand"
-                ? "bg-brand-50 text-brand-700"
-                : step.tint === "accent"
-                  ? "bg-accent-50 text-accent-700"
-                  : "bg-emerald-50 text-emerald-700";
+                ? "bg-brand-50 text-brand-800"
+                : step.tint === "moss"
+                  ? "bg-stone-100 text-stone-700"
+                  : "bg-accent-50 text-brand-900";
 
             return (
               <Reveal key={step.step} delay={i * 120}>
                 <div className="card card-hover relative h-full text-center">
                   <div
                     className={cn(
-                      "mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-glow",
+                      "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl",
                       tintStyles
                     )}
                   >
-                    <step.icon className="h-7 w-7" />
+                    <step.icon className="h-6 w-6" />
                   </div>
-                  <div className="mx-auto mt-4 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">
-                    {i + 1}
-                  </div>
-                  <h3 className="mt-3 text-xl font-semibold text-slate-900">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.body}</p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <p className="mt-5 font-mono text-[11px] font-semibold tracking-[0.18em] text-stone-400">
+                    {step.step}
+                  </p>
+                  <h3 className="mt-2 text-xl font-semibold tracking-tight text-stone-900">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-stone-600">{step.body}</p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
                     {step.tags.map((tag) => (
                       <span key={tag} className={cn("rounded-full px-3 py-1 text-xs font-medium", tagStyles)}>
                         {tag}
@@ -515,41 +511,42 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow">Why you&apos;ll love it</span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Everything you need, nothing you don&apos;t
+          <h2 className="mt-5 font-display text-4xl tracking-tight text-stone-900 sm:text-5xl">
+            Everything you need. Nothing you don&apos;t.
           </h2>
-          <p className="mt-3 text-slate-600">
+          <p className="mt-4 text-lg leading-relaxed text-stone-600">
             A small set of thoughtful features, designed to save you time — not add to your to-do list.
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature, i) => (
             <Reveal key={feature.title} delay={(i % 3) * 100}>
-              <div className="card card-hover group h-full">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-brand-500 group-hover:to-accent-500 group-hover:text-white group-hover:shadow-glow">
-                  <feature.icon className="h-6 w-6" />
+              <div className="group h-full rounded-2xl border border-stone-200/80 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card-hover">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
+                  <feature.icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-5 text-lg font-semibold text-slate-900">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{feature.body}</p>
+                <h3 className="mt-5 text-lg font-semibold tracking-tight text-stone-900">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600">{feature.body}</p>
               </div>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* ============ WHY NEWSly ============ */}
+      {/* ============ WHY AI PULSE ============ */}
       <section className="mx-auto max-w-7xl">
-        <div className="card overflow-hidden border-0 bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-0">
-          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:items-center">
+        <div className="overflow-hidden rounded-[1.75rem] border border-brand-100 bg-gradient-to-br from-brand-50/80 via-white to-accent-50/60">
+          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
             <Reveal>
-              <span className="section-eyebrow border-white/20 bg-white/10 text-white">
+              <span className="section-eyebrow">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-400" />
                 Why AI Pulse
               </span>
-              <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                News that respects your time
+              <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-stone-900 sm:text-5xl">
+                News that respects your time.
               </h2>
-              <p className="mt-3 text-brand-100">
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-stone-600">
                 Most of us don&apos;t need more information — we need the right information, at the
                 right moment. That&apos;s all AI Pulse tries to do.
               </p>
@@ -557,12 +554,12 @@ export default function HomePage() {
               <ul className="mt-8 space-y-5">
                 {WHY.map((item) => (
                   <li key={item.title} className="flex gap-4">
-                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
-                      <CheckCircle2 className="h-4 w-4" />
+                    <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-200/70">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
                     </span>
                     <div>
-                      <h4 className="font-semibold text-white">{item.title}</h4>
-                      <p className="text-sm text-brand-100">{item.body}</p>
+                      <h3 className="font-semibold text-stone-900">{item.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-stone-600">{item.body}</p>
                     </div>
                   </li>
                 ))}
@@ -571,15 +568,15 @@ export default function HomePage() {
 
             <Reveal delay={140}>
               <div className="relative">
-                <div className="absolute -inset-6 rounded-[2rem] bg-white/10 blur-2xl" />
-                <div className="glass relative rounded-3xl p-6 shadow-2xl">
-                  <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white">
+                <div className="absolute -inset-4 rounded-[2rem] bg-brand-100/40 blur-2xl" />
+                <div className="relative rounded-[1.5rem] border border-stone-200/80 bg-white p-6 shadow-card">
+                  <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-700 text-accent-200">
                       <Bell className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">Your brief is ready</p>
-                      <p className="text-xs text-slate-500">Delivered at 7:00 AM</p>
+                      <p className="text-sm font-semibold text-stone-900">Your brief is ready</p>
+                      <p className="text-xs text-stone-500">Delivered at 7:00 AM</p>
                     </div>
                   </div>
                   <div className="mt-4 space-y-3">
@@ -590,21 +587,21 @@ export default function HomePage() {
                     ].map((row) => (
                       <div
                         key={row.label}
-                        className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 p-3"
+                        className="flex items-center gap-3 rounded-xl border border-stone-100 bg-stone-50/70 p-3"
                       >
-                        <row.icon className="h-5 w-5 flex-shrink-0 text-brand-500" />
+                        <row.icon className="h-5 w-5 flex-shrink-0 text-brand-600" />
                         <div className="flex-1">
-                          <p className="text-sm font-medium text-slate-800">{row.label}</p>
-                          <p className="text-xs text-slate-400">{row.meta}</p>
+                          <p className="text-sm font-medium text-stone-800">{row.label}</p>
+                          <p className="text-xs text-stone-500">{row.meta}</p>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 flex items-center justify-between rounded-xl bg-gradient-to-r from-brand-50 to-accent-50 px-4 py-3">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
+                  <div className="mt-4 flex items-center justify-between rounded-xl bg-accent-50 px-4 py-3 ring-1 ring-inset ring-accent-200/70">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800">
                       <Clock className="h-3.5 w-3.5" /> Time saved today
                     </span>
-                    <span className="text-sm font-bold text-slate-900">48 min</span>
+                    <span className="text-sm font-bold text-stone-900">48 min</span>
                   </div>
                 </div>
               </div>
@@ -616,32 +613,31 @@ export default function HomePage() {
       {/* ============ TESTIMONIALS ============ */}
       <section className="mx-auto max-w-7xl">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="section-eyebrow">Kind words</span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Loved by people who hate noise
+          <span className="section-eyebrow">From readers</span>
+          <h2 className="mt-5 font-display text-4xl tracking-tight text-stone-900 sm:text-5xl">
+            Loved by people who hate noise.
           </h2>
         </Reveal>
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((t, i) => (
             <Reveal key={t.name} delay={i * 110}>
-              <figure className="card card-hover relative h-full">
-                <Quote className="absolute right-6 top-6 h-8 w-8 text-brand-100" />
+              <figure className="card card-hover relative flex h-full flex-col">
                 <div className="flex items-center gap-1">
                   {Array.from({ length: 5 }).map((_, s) => (
                     <Star key={s} className="h-4 w-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <blockquote className="mt-4 text-sm leading-relaxed text-slate-700">
+                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-stone-700">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-500 text-xs font-bold text-white">
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-stone-100 pt-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800 ring-1 ring-inset ring-brand-200/70">
                     {t.initials}
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-slate-900">{t.name}</div>
-                    <div className="text-xs text-slate-500">{t.role}</div>
+                    <div className="text-sm font-semibold text-stone-900">{t.name}</div>
+                    <div className="text-xs text-stone-500">{t.role}</div>
                   </div>
                 </figcaption>
               </figure>
@@ -654,13 +650,13 @@ export default function HomePage() {
       <section className="mx-auto max-w-3xl">
         <Reveal className="text-center">
           <span className="section-eyebrow">Good to know</span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Frequently asked questions
+          <h2 className="mt-5 font-display text-4xl tracking-tight text-stone-900 sm:text-5xl">
+            Questions, answered.
           </h2>
         </Reveal>
 
         <Reveal delay={120}>
-          <div className="mt-10 space-y-4">
+          <div className="mt-10 space-y-3">
             {FAQS.map((faq, i) => (
               <FaqItem
                 key={faq.q}
@@ -677,36 +673,33 @@ export default function HomePage() {
       {/* ============ CTA ============ */}
       <section className="mx-auto max-w-7xl">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-accent-600 px-8 py-16 text-center shadow-card-hover sm:px-16">
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-accent-50/50 px-8 py-16 text-center sm:px-16">
             <div className="pointer-events-none absolute inset-0">
-              <div className="animate-blob absolute -left-40 -top-40 h-[26rem] w-[26rem] rounded-full bg-white/15 blur-[90px]" />
-              <div className="animate-blob absolute -bottom-48 -right-40 h-[30rem] w-[30rem] rounded-full bg-white/15 blur-[90px] [animation-delay:3s]" />
+              <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-accent-200/30 blur-3xl" />
+              <div className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-brand-100/60 blur-3xl" />
             </div>
 
             <div className="relative">
-              <span className="section-eyebrow border-white/20 bg-white/10 text-white">
+              <span className="section-eyebrow">
                 <Zap className="h-3.5 w-3.5" /> Get started today
               </span>
-              <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h2 className="mx-auto mt-6 max-w-2xl font-display text-4xl leading-[1.05] tracking-tight text-stone-900 sm:text-5xl">
                 Ready to catch up in minutes?
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-brand-100">
-                Join readers who get their news the easy way. Free to start — no card required.
+              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-stone-600">
+                Join readers who get their news the easy way. Free to start, no card required.
               </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 {isAuthenticated ? (
-                  <Link to="/news" className="btn-white px-6 py-3 text-base">
-                    Open my news <ArrowRight className="h-5 w-5" />
+                  <Link to="/news" className="btn-primary px-7 py-3.5 text-base">
+                    Open my feed <ArrowRight className="h-5 w-5" />
                   </Link>
                 ) : (
                   <>
-                    <Link to="/register" className="btn-white px-6 py-3 text-base">
-                      Start for free <ArrowRight className="h-5 w-5" />
+                    <Link to="/register" className="btn-primary px-7 py-3.5 text-base">
+                      Get your free brief <ArrowRight className="h-5 w-5" />
                     </Link>
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 font-medium text-white transition-all duration-200 hover:bg-white/20"
-                    >
+                    <Link to="/login" className="btn-secondary px-7 py-3.5 text-base">
                       Sign in
                     </Link>
                   </>
@@ -718,50 +711,50 @@ export default function HomePage() {
       </section>
 
       {/* ============ FOOTER ============ */}
-      <footer className="border-t border-slate-200 bg-white/60">
+      <footer className="-mx-4 border-t border-stone-200/80 bg-white/40 sm:-mx-6 lg:-mx-8">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-4">
             <div className="md:col-span-1">
-              <Link to="/" className="inline-flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-glow">
-                  <Newspaper className="h-5 w-5" />
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-accent-300">
+                  <Newspaper className="h-[1.1rem] w-[1.1rem]" />
                 </span>
-                <span className="text-lg font-bold text-slate-900">AI Pulse</span>
+                <span className="font-display text-[1.6rem] leading-none tracking-tight text-stone-900">AI Pulse</span>
               </Link>
-              <p className="mt-4 text-sm leading-relaxed text-slate-500">
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-600">
                 Your personal news brief — the stories you care about, without the noise.
               </p>
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Product</h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-                <li><Link to="/news" className="transition-colors hover:text-brand-600">My news</Link></li>
-                <li><Link to="/settings" className="transition-colors hover:text-brand-600">Settings</Link></li>
-                <li><Link to="/login" className="transition-colors hover:text-brand-600">Sign in</Link></li>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-900">Product</h4>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
+                <li><Link to="/news" className="transition-colors hover:text-brand-700">My feed</Link></li>
+                <li><Link to="/settings" className="transition-colors hover:text-brand-700">Settings</Link></li>
+                <li><Link to="/login" className="transition-colors hover:text-brand-700">Sign in</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Company</h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-                <li><a href="#" className="transition-colors hover:text-brand-600">About</a></li>
-                <li><a href="#" className="transition-colors hover:text-brand-600">Blog</a></li>
-                <li><a href="#" className="transition-colors hover:text-brand-600">Contact</a></li>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-900">Company</h4>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
+                <li><span className="text-stone-400">About (coming soon)</span></li>
+                <li><span className="text-stone-400">Blog (coming soon)</span></li>
+                <li><span className="text-stone-400">Contact (coming soon)</span></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Legal</h4>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-                <li><a href="#" className="transition-colors hover:text-brand-600">Privacy</a></li>
-                <li><a href="#" className="transition-colors hover:text-brand-600">Terms</a></li>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-900">Legal</h4>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
+                <li><span className="text-stone-400">Privacy (coming soon)</span></li>
+                <li><span className="text-stone-400">Terms (coming soon)</span></li>
                 <li>
                   <a
                     href="https://github.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 transition-colors hover:text-brand-600"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-brand-700"
                   >
                     <Users className="h-4 w-4" /> Open source
                   </a>
@@ -770,10 +763,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
-            <p className="text-sm text-slate-500">© 2026 AI Pulse. All rights reserved.</p>
-            <p className="inline-flex items-center gap-1.5 text-sm text-slate-400">
-              Made with <Heart className="h-3.5 w-3.5 fill-accent-400 text-accent-400" /> for quiet mornings
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-stone-200 pt-8 sm:flex-row">
+            <p className="text-sm text-stone-500">© 2026 AI Pulse. All rights reserved.</p>
+            <p className="inline-flex items-center gap-1.5 text-sm text-stone-500">
+              Made with <Heart className="h-3.5 w-3.5 fill-brand-500 text-brand-500" /> for quiet mornings
             </p>
           </div>
         </div>

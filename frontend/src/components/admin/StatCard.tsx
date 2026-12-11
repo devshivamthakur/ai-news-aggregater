@@ -16,8 +16,8 @@ export default function StatCard({ icon, iconBg, value, label }: StatCardProps) 
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-2xl font-extrabold leading-none text-slate-900">{value}</p>
-          <p className="mt-1 truncate text-xs font-medium text-slate-500">{label}</p>
+          <p className="truncate text-2xl font-extrabold leading-none text-stone-900">{value}</p>
+          <p className="mt-1 truncate text-xs font-medium text-stone-500">{label}</p>
         </div>
       </div>
     </div>

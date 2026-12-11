@@ -62,7 +62,7 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-stone-700">
             Full name
           </label>
           <input
@@ -78,7 +78,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-stone-700">
             Email
           </label>
           <input
@@ -94,7 +94,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-stone-700">
             Password
           </label>
           <div className="relative">
@@ -115,7 +115,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPassword((show) => !show)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 transition-colors hover:text-stone-600"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -135,7 +135,7 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
             Confirm password
           </label>
           <input
@@ -165,7 +165,7 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-stone-500">
         Already have an account?{" "}
         <Link to="/login" className="font-semibold text-brand-600 transition-colors hover:text-brand-700">
           Sign in

@@ -21,7 +21,7 @@ function Meter({
     good: "text-emerald-600",
     warn: "text-amber-600",
     bad: "text-red-600",
-    neutral: "text-slate-700",
+    neutral: "text-stone-700",
   }[tone];
 
   const toneBg = {
@@ -32,13 +32,13 @@ function Meter({
   }[tone];
 
   return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 text-center transition-colors hover:bg-slate-50">
+    <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-4 text-center transition-colors hover:bg-stone-50">
       <div
         className={`mx-auto mb-2 h-1.5 w-10 rounded-full bg-gradient-to-r ${toneBg}`}
         aria-hidden="true"
       />
       <p className={`text-3xl font-extrabold ${toneText}`}>{value}</p>
-      <p className="mt-1 text-sm text-slate-500">{label}</p>
+      <p className="mt-1 text-sm text-stone-500">{label}</p>
     </div>
   );
 }
@@ -106,8 +106,8 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
       <div className="card">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">How things are going</h3>
-            <p className="text-sm text-slate-500">A quick pulse on your pipeline right now.</p>
+            <h3 className="text-lg font-semibold text-stone-900">How things are going</h3>
+            <p className="text-sm text-stone-500">A quick pulse on your pipeline right now.</p>
           </div>
           <span className="badge-green">Live</span>
         </div>

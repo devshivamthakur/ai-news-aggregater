@@ -35,7 +35,7 @@ export default function ConfirmDialog({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-fade-in" onClick={onCancel} />
+      <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm animate-fade-in" onClick={onCancel} />
       <div className="card animate-pop-in relative w-full max-w-md border-0 p-6 shadow-2xl">
         <div className="flex items-start gap-4">
           <div
@@ -46,8 +46,8 @@ export default function ConfirmDialog({
             {danger ? <AlertTriangle className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">{message}</p>
+            <h3 className="text-lg font-semibold text-stone-900">{title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">{message}</p>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">

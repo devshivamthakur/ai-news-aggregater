@@ -16,9 +16,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand-600 hover:bg-brand-700 text-white shadow-soft hover:shadow-glow",
-  secondary: "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300",
+  secondary: "bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 hover:border-stone-300",
   danger: "bg-red-500 hover:bg-red-600 text-white shadow-soft",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+  ghost: "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
 };
 
 const SIZES: Record<ButtonSize, string> = {

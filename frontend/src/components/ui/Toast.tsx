@@ -22,7 +22,7 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 const TOAST_STYLES: Record<ToastType, string> = {
   success: "bg-emerald-50/95 border-emerald-200 text-emerald-800",
   error: "bg-red-50/95 border-red-200 text-red-800",
-  info: "bg-white/95 border-slate-200 text-slate-800",
+  info: "bg-white/95 border-stone-200 text-stone-800",
 };
 
 const TOAST_ICONS: Record<ToastType, React.ReactNode> = {

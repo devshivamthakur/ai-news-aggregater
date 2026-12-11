@@ -22,8 +22,8 @@ export default function JobsTab({
           <Zap className="h-4 w-4" />
         </span>
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Jobs</h2>
-          <p className="text-xs text-slate-400">When and how fresh stories arrive</p>
+          <h2 className="text-lg font-semibold text-stone-900">Jobs</h2>
+          <p className="text-xs text-stone-400">When and how fresh stories arrive</p>
         </div>
       </div>
 
@@ -34,9 +34,9 @@ export default function JobsTab({
             <div className="max-w-xl">
               <div className="mb-1.5 flex items-center gap-2">
                 <RefreshCcw className="h-4 w-4 text-brand-600" />
-                <h3 className="font-semibold text-slate-900">Run a refresh now</h3>
+                <h3 className="font-semibold text-stone-900">Run a refresh now</h3>
               </div>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-stone-600">
                 Pull the latest stories from every source, summarize them, and send out any queued
                 briefs — all in one go.
               </p>
@@ -48,27 +48,27 @@ export default function JobsTab({
         </div>
 
         {/* Scheduled */}
-        <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
+        <div className="rounded-xl border border-stone-100 bg-stone-50 p-5">
           <div className="mb-1.5 flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 text-slate-500" />
-            <h3 className="font-semibold text-slate-900">Automatic daily refresh</h3>
+            <CalendarClock className="h-4 w-4 text-stone-500" />
+            <h3 className="font-semibold text-stone-900">Automatic daily refresh</h3>
           </div>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-sm leading-relaxed text-stone-600">
             Stories are gathered on their own every day at the configured hour (default 8:00 AM UTC).
             You can also trigger it from a scheduled task that posts to{" "}
-            <code className="rounded bg-slate-200 px-1.5 py-0.5 text-xs">/api/v1/jobs/aggregate</code>.
+            <code className="rounded bg-stone-200 px-1.5 py-0.5 text-xs">/api/v1/jobs/aggregate</code>.
           </p>
         </div>
 
         {/* Cache */}
-        <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
+        <div className="rounded-xl border border-stone-100 bg-stone-50 p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
               <div className="mb-1.5 flex items-center gap-2">
-                <Database className="h-4 w-4 text-slate-500" />
-                <h3 className="font-semibold text-slate-900">Clear cached responses</h3>
+                <Database className="h-4 w-4 text-stone-500" />
+                <h3 className="font-semibold text-stone-900">Clear cached responses</h3>
               </div>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-stone-600">
                 Handy after changing data by hand — everything is re-fetched fresh on the next load.
               </p>
             </div>

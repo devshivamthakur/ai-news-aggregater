@@ -21,7 +21,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode; adminOnly?: bo
 
 export default function AdminTabs({ activeTab, onChange, isAdmin }: AdminTabsProps) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <div className="flex gap-1 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-1.5 shadow-sm">
       {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => (
         <button
           key={tab.id}
@@ -29,8 +29,8 @@ export default function AdminTabs({ activeTab, onChange, isAdmin }: AdminTabsPro
           className={cn(
             "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200",
             activeTab === tab.id
-              ? "bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-soft"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-brand-700 text-white shadow-soft"
+              : "text-stone-600 hover:bg-stone-100"
           )}
         >
           {tab.icon}
