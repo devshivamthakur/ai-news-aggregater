@@ -231,6 +231,8 @@ class Settings(BaseModel):
     # HTTP API (FastAPI)
     api_key: str | None = os.getenv("API_KEY", None)
     admin_email: str = os.getenv("ADMIN_EMAIL", "shivamadmin@mailinator.com")
+    # Public frontend URL used in email templates (CTA links).
+    frontend_url: str = os.getenv("FRONTEND_URL", "https://ai-news-insightstream.vercel.app")
     api_host: str = os.getenv("API_HOST", "0.0.0.0")
     api_port: int = int(os.getenv("PORT", os.getenv("API_PORT", "8000")))
     cors_origins: tuple[str, ...] = tuple(
@@ -266,8 +268,10 @@ class Settings(BaseModel):
         os.getenv("SYNC_DEFAULT_SOURCES_ON_STARTUP", "false").lower() == "true"
     )
     # Max parallel LLM calls when analyzing a batch of fetched items.
+    # Keep this low (2) by default to avoid TPM rate limits on Groq/free tiers;
+    # override via CONTENT_ANALYZER_MAX_CONCURRENCY for higher-throughput plans.
     content_analyzer_max_concurrency: int = int(
-        os.getenv("CONTENT_ANALYZER_MAX_CONCURRENCY", "5")
+        os.getenv("CONTENT_ANALYZER_MAX_CONCURRENCY", "2")
     )
 
     # Reverse proxies whose X-Forwarded-For / X-Real-IP headers are trusted.

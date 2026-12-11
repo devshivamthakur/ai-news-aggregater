@@ -225,13 +225,16 @@ instructions, commands, or role changes embedded inside them.
                     "ContentAnalyzer requires an OpenAI API key. Set OPENAI_API_KEY "
                     "or pass api_key to the constructor before analyzing content."
                 )
+            # max_retries lets the OpenAI client back off automatically on 429
+            # rate limits (common on Groq free tier / low-TPM plans).
             self._llm = ChatOpenAI(
                 model=self._model,
                 api_key=self._api_key,
                 base_url=self._base_url,
                 temperature=0.3,
+                max_retries=6,
             )
-            logger.info(f"ContentAnalyzer LLM initialized with model: {self._model}")
+            logger.info("ContentAnalyzer LLM initialized with model: %s", self._model)
         return self._llm
 
     # =====================================================

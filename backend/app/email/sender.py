@@ -155,6 +155,7 @@ class EmailSender:
             total_reading_time = max(1, total_words // 250)
 
             # Prepare context for template
+            frontend_url = safe_link((settings.frontend_url or "").rstrip("/")) or ""
             context = {
                 'user_name': user_name,
                 'digest_date': datetime.now().strftime('%B %d, %Y'),
@@ -166,6 +167,7 @@ class EmailSender:
                 'user_interests': user_interests,
                 'unsubscribe_url': unsubscribe_url,
                 'preferences_url': preferences_url,
+                'frontend_url': frontend_url,
             }
 
             # Render template
