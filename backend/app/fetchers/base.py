@@ -83,10 +83,10 @@ def safe_http_get(
                 if response.status_code == 429 or 500 <= response.status_code < 600:
                     if attempt < max_retries:
                         retry_after = response.headers.get("retry-after")
-                        delay = 2.0 * (attempt + 1)
+                        delay = 1.5 * (attempt + 1)
                         if retry_after:
                             try:
-                                delay = min(float(retry_after), 10.0)
+                                delay = min(float(retry_after), 5.0)
                             except ValueError:
                                 pass
                         logger.warning(
@@ -133,7 +133,7 @@ def safe_http_get(
 def fetch_feed_bytes(
     url: str,
     *,
-    timeout: int = 20,
+    timeout: int = 10,
     headers: dict[str, str] | None = None,
 ) -> str | None:
     """Fetch a feed's raw content as text.

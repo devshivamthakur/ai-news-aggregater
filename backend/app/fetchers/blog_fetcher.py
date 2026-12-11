@@ -1,5 +1,4 @@
 import json
-import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -43,7 +42,7 @@ class RSSScraper:
                     safe_log_text(source_name),
                 )
 
-            raw = fetch_feed_bytes(feed_url, headers=headers)
+            raw = fetch_feed_bytes(feed_url, headers=headers, timeout=10)
             if raw is None:
                 logger.warning("Could not retrieve RSS feed for %s", safe_log_text(source_name))
                 return []
@@ -176,11 +175,7 @@ class RSSScraper:
         json_url = self._reddit_json_url(feed_url, limit)
         logger.info("Fetching Reddit JSON for %s: %s", safe_log_text(source_name), safe_log_url(json_url))
 
-        # Small polite delay to avoid hitting Reddit's rate limit when multiple
-        # subreddits are fetched close together.
-        time.sleep(1.0)
-
-        raw = fetch_feed_bytes(json_url, headers=REDDIT_HEADERS)
+        raw = fetch_feed_bytes(json_url, headers=REDDIT_HEADERS, timeout=10)
         if raw is None:
             return []
 

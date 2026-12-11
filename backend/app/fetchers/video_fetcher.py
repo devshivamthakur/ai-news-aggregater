@@ -211,6 +211,8 @@ class YouTubeScraper:
     def scrape_channel(self, channel_id: str, hours: int = 150) -> list[ChannelVideo]:
         """Scrape channel videos and fetch transcripts concurrently.
 
+        Uses the YouTube RSS feed for discovery (fast) instead of yt-dlp.
+
         Args:
             channel_id: YouTube channel ID
             hours: Only process videos from last N hours
@@ -219,7 +221,11 @@ class YouTubeScraper:
             List of ChannelVideo objects with transcripts
         """
         logger.info(f"Scraping channel {channel_id} with {hours} hour lookback")
-        videos = self.get_latest_videos(channel_id, hours)
+        # RSS is much faster/reliable for recent-video discovery than yt-dlp.
+        videos = self.get_videos_via_rss(channel_id, hours)
+        if not videos:
+            # Fallback to yt-dlp only when RSS yields nothing.
+            videos = self.get_latest_videos(channel_id, hours)
 
         if not videos:
             return []
