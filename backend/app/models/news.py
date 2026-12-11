@@ -15,7 +15,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, validates
 
 from app.models.base import Base
 
@@ -120,6 +120,15 @@ class News(Base):
         nullable=True,
     )
     ingestion_source = relationship("IngestionSource", back_populates="news_items")
+
+    @validates("url")
+    def validate_url(self, key, value):
+        """Only absolute http(s) URLs may be stored and later rendered."""
+        from app.utils.url_security import is_safe_http_url
+
+        if not is_safe_http_url(value):
+            raise ValueError("News URL must be an absolute http(s) URL")
+        return value.strip()
 
     def __repr__(self):
         return f"<News(id={self.id}, title={self.title[:50]}..., source={self.source})>"

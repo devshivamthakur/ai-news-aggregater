@@ -4,7 +4,8 @@ import feedparser
 
 from app.fetchers.base import fetch_feed_bytes
 from app.fetchers.models import BlogPost
-from app.logging.logger import logger
+from app.logging.logger import logger, safe_log_text, safe_log_url
+from app.utils.url_security import safe_link
 
 
 class RSSScraper:
@@ -18,56 +19,83 @@ class RSSScraper:
         limit: int = 100,
     ) -> list[BlogPost]:
         """Fetch RSS feed and return a list of posts from the last N hours."""
-        logger.info("Fetching RSS from %s: %s", source_name, feed_url)
+        logger.info("Fetching RSS from %s: %s", safe_log_text(source_name), safe_log_url(feed_url))
         try:
             raw = fetch_feed_bytes(feed_url)
             if raw is None:
-                logger.warning("Could not retrieve RSS feed for %s", source_name)
+                logger.warning("Could not retrieve RSS feed for %s", safe_log_text(source_name))
                 return []
 
             feed = feedparser.parse(raw)
             if feed.bozo:
                 logger.warning(
                     "RSS feed malformed for %s: %s",
-                    source_name,
-                    feed.bozo_exception,
+                    safe_log_text(source_name),
+                    safe_log_text(feed.bozo_exception),
                 )
 
             cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours)
             posts = []
 
             for entry in feed.entries:
-                published_time = self._parse_published_time(entry)
-                if published_time and published_time < cutoff_time:
-                    logger.debug("Skipping old post: %s", entry.title)
+                # One malformed entry must not discard the rest of the feed.
+                try:
+                    published_time = self._parse_published_time(entry)
+                    if published_time and published_time < cutoff_time:
+                        logger.debug(
+                            "Skipping old post: %s",
+                            safe_log_text(getattr(entry, "title", "")),
+                        )
+                        continue
+
+                    title = (getattr(entry, "title", None) or "Untitled").strip()
+                    link = safe_link(getattr(entry, "link", None))
+                    if not link:
+                        logger.warning(
+                            "Skipping entry with missing or unsafe link in %s",
+                            safe_log_text(source_name),
+                        )
+                        continue
+
+                    image_url = safe_link(self._extract_image_url(entry))
+                    content = self._extract_content(entry)
+                    author = self._extract_author(entry)
+
+                    post = BlogPost(
+                        title=title,
+                        url=link,
+                        source=source_name,
+                        author=author,
+                        content=content,
+                        published_at=published_time or datetime.now(timezone.utc),
+                        image_url=image_url,
+                    )
+                    posts.append(post)
+                    if len(posts) >= limit:
+                        logger.info(
+                            "Reached limit of %d posts for %s",
+                            limit,
+                            safe_log_text(source_name),
+                        )
+                        break
+                except Exception as entry_error:
+                    logger.warning(
+                        "Skipping malformed RSS entry for %s: %s",
+                        safe_log_text(source_name),
+                        safe_log_text(entry_error),
+                    )
                     continue
 
-                image_url = self._extract_image_url(entry)
-                content = self._extract_content(entry)
-                author = self._extract_author(entry)
-
-                post = BlogPost(
-                    title=entry.title,
-                    url=entry.link,
-                    source=source_name,
-                    author=author,
-                    content=content,
-                    published_at=published_time,
-                    image_url=image_url,
-                )
-                posts.append(post)
-                if len(posts) >= limit:
-                    logger.info("Reached limit of %d posts for %s", limit, source_name)
-                    break
-
-            logger.info("Successfully fetched %d posts from %s", len(posts), source_name)
+            logger.info(
+                "Successfully fetched %d posts from %s", len(posts), safe_log_text(source_name)
+            )
             return posts
 
         except Exception as e:
             logger.error(
                 "Error fetching or parsing RSS feed for %s: %s",
-                source_name,
-                e,
+                safe_log_text(source_name),
+                safe_log_text(e),
             )
             return []
 

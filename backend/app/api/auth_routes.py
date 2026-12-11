@@ -1,14 +1,14 @@
 """Enterprise authentication and account routes with RBAC and refresh tokens."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_client_ip, get_current_user, get_db, require_admin
-from app.api.rate_limit import ADMIN_LIMIT, AUTH_LIMIT, limiter
+from app.api.deps import get_client_ip, get_current_user, get_db
+from app.api.rate_limit import AUTH_LIMIT, limiter
 from app.api.schemas import (
     PasswordChange,
     RefreshTokenIn,
@@ -20,10 +20,12 @@ from app.api.schemas import (
     UserUpdate,
 )
 from app.api.security import (
+    consume_refresh_jti,
     create_access_token,
     create_refresh_token,
     decode_refresh_token,
     hash_password,
+    token_predates_password_change,
     verify_password,
 )
 from app.models import User, UserRole, UserStatus
@@ -98,7 +100,7 @@ def login(
         db.commit()
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    if not user.is_active or user.status == UserStatus.SUSPENDED:
+    if not user.is_active or user.status in (UserStatus.INACTIVE, UserStatus.SUSPENDED):
         raise HTTPException(status_code=403, detail="Account inactive or suspended")
 
     # Reset failed login attempts on successful login
@@ -120,16 +122,40 @@ def login(
 
 @router.post("/refresh", response_model=TokenPairOut, tags=["auth"])
 @limiter.limit(AUTH_LIMIT)
-def refresh_token(request: Request, response: Response, body: RefreshTokenIn) -> TokenPairOut:
-    """Refresh access token using refresh token."""
+def refresh_token(
+    request: Request,
+    response: Response,
+    body: RefreshTokenIn,
+    db: Annotated[Session, Depends(get_db)],
+) -> TokenPairOut:
+    """Refresh access token using a one-time refresh token."""
     data = decode_refresh_token(body.refresh_token)
     if not data:
         raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
 
-    user_id = data["sub"]
-    # In production, check if refresh token is blacklisted
-    access_token = create_access_token(subject=user_id)
-    new_refresh_token = create_refresh_token(subject=user_id)
+    try:
+        user_id = int(data["sub"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Invalid refresh token subject") from None
+
+    # The account must still exist and be allowed to authenticate. This makes
+    # refresh respect suspension, deactivation, lockout, and password changes.
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
+    if user.status in (UserStatus.INACTIVE, UserStatus.SUSPENDED):
+        raise HTTPException(status_code=403, detail="Account inactive or suspended")
+    if user.is_locked:
+        raise HTTPException(status_code=423, detail="Account temporarily locked")
+    if token_predates_password_change(data, user):
+        raise HTTPException(status_code=401, detail="Token expired after password change")
+
+    # Atomic one-time rotation: a replayed refresh token is rejected.
+    if not consume_refresh_jti(data.get("jti"), data.get("exp")):
+        raise HTTPException(status_code=401, detail="Refresh token already used")
+
+    access_token = create_access_token(subject=str(user.id), role=user.role.value)
+    new_refresh_token = create_refresh_token(subject=str(user.id))
 
     return TokenPairOut(
         access_token=access_token,

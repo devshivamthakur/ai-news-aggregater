@@ -11,28 +11,23 @@ endpoints such as auth and admin mutations.
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
+from app.api.security import decode_access_token
 from app.config.settings import settings
 
 
 def _key_func(request) -> str:
     """Build a rate-limit key from the client IP and authenticated subject.
 
-    When a request carries a bearer token we key on the user id (``sub`` claim)
-    so that a single authenticated account cannot be rate-limited on behalf of
-    others sharing a NAT. Anonymous requests fall back to the remote address.
+    Only a *verified* bearer token may select a user bucket. Reading the
+    unverified ``sub`` claim would let an attacker rotate or spoof the claim
+    to bypass quotas or exhaust another user's bucket.
     """
     auth = request.headers.get("authorization")
     if auth and auth.lower().startswith("bearer "):
         token = auth.split(" ", 1)[1]
-        try:
-            from jose import jwt
-
-            data = jwt.get_unverified_claims(token)
-            sub = data.get("sub")
-            if sub:
-                return f"user:{sub}"
-        except Exception:
-            pass
+        data = decode_access_token(token)
+        if data and data.get("sub"):
+            return f"user:{data['sub']}"
     return get_remote_address(request)
 
 

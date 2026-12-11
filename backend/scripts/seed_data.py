@@ -16,10 +16,35 @@ from app.services.ingestion_source_service import IngestionSourceService
 from app.storage.db import SessionLocal
 
 
+KNOWN_WEAK_ADMIN_PASSWORDS = {
+    "Admin123!@#",
+    "admin",
+    "password",
+    "changeme",
+    "change-me",
+    "admin123",
+}
+
+
 def seed_admin_user(db):
-    """Create default admin user if not exists."""
+    """Create default admin user if not exists.
+
+    The password must be supplied by the operator; there is no published
+    fallback. A weak or known password aborts seeding of the admin account.
+    """
     admin_email = os.getenv("ADMIN_EMAIL", "admin@ainews.local")
-    admin_password = os.getenv("ADMIN_PASSWORD", "Admin123!@#")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+
+    if not admin_password:
+        raise RuntimeError(
+            "ADMIN_PASSWORD must be set before seeding an admin account "
+            "(use a long random value)."
+        )
+    if admin_password in KNOWN_WEAK_ADMIN_PASSWORDS or len(admin_password) < 12:
+        raise RuntimeError(
+            "ADMIN_PASSWORD is known/weak; choose at least 12 characters that "
+            "are not a published default."
+        )
 
     existing = db.query(User).filter(User.email == admin_email).first()
     if existing:

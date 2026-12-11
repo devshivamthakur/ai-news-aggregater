@@ -106,7 +106,6 @@ def admin_get_user(
     "/admin/users/{user_id}",
     response_model=AdminUserOut,
     tags=["admin"],
-    dependencies=[Depends(require_admin)],
 )
 @limiter.limit(ADMIN_LIMIT)
 @invalidate_on_update("admin_stats", "admin_users_list", "admin_user_by_id")
@@ -116,16 +115,68 @@ def admin_update_user(
     user_id: int,
     body: AdminUserUpdate,
     db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_admin)],
 ) -> AdminUserOut:
-    """Update a user (admin only)."""
+    """Update a user (admin only; role changes require super admin)."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    if user.deleted_at is not None:
+        raise HTTPException(status_code=400, detail="User has been deleted")
+
+    target_is_super_admin = user.role == UserRole.SUPER_ADMIN
+    if target_is_super_admin and not current_user.is_super_admin:
+        raise HTTPException(
+            status_code=403, detail="Only super admins can modify a super admin"
+        )
 
     if body.role is not None:
-        user.role = UserRole(body.role)
+        try:
+            new_role = UserRole(body.role)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid role") from None
+
+        if not current_user.is_super_admin:
+            raise HTTPException(
+                status_code=403, detail="Only super admins can change roles"
+            )
+        if user.id == current_user.id:
+            raise HTTPException(
+                status_code=400, detail="You cannot change your own role"
+            )
+        if target_is_super_admin and new_role != UserRole.SUPER_ADMIN:
+            remaining = (
+                db.query(User)
+                .filter(
+                    User.role == UserRole.SUPER_ADMIN,
+                    User.id != user.id,
+                    User.is_active.is_(True),
+                )
+                .count()
+            )
+            if remaining == 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Cannot remove the last active super admin",
+                )
+        user.role = new_role
+
     if body.status is not None:
-        user.status = UserStatus(body.status)
+        try:
+            new_status = UserStatus(body.status)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid status") from None
+
+        if user.id == current_user.id and new_status != UserStatus.ACTIVE:
+            raise HTTPException(
+                status_code=400, detail="You cannot deactivate your own account"
+            )
+
+        user.status = new_status
+        # Keep the boolean flag in sync: any non-active status immediately
+        # revokes API access instead of leaving the account authenticated.
+        user.is_active = new_status == UserStatus.ACTIVE
+
     if body.digest_subscribed is not None:
         user.digest_subscribed = body.digest_subscribed
 

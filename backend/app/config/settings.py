@@ -8,6 +8,23 @@ from pydantic import BaseModel, field_validator
 
 load_dotenv()
 
+# Placeholder JWT secrets that must never be accepted in any environment.
+_WEAK_JWT_SECRETS = frozenset({
+    "dev-insecure-change-me",
+    "change-me-in-production",
+    "changeme",
+    "change-me",
+    "secret",
+    "secret-key",
+    "your-secret-key",
+    "your-secret-key-here",
+    "supersecret",
+    "password",
+    "jwt-secret",
+    "jwt-secret-key",
+    "test-secret-key",
+})
+
 
 class DatabaseConfig(BaseModel):
     """Database configuration."""
@@ -50,6 +67,10 @@ class FetcherConfig(BaseModel):
     max_retries: int = int(os.getenv("FETCHER_MAX_RETRIES", "3"))
     retry_delay: float = float(os.getenv("FETCHER_RETRY_DELAY", "2.0"))
     content_max_length: int = int(os.getenv("FETCHER_CONTENT_MAX_LENGTH", "5000"))
+    # Hard cap for a single remote response body (bytes), read while streaming.
+    max_response_bytes: int = int(os.getenv("FETCHER_MAX_RESPONSE_BYTES", "5000000"))
+    # Maximum number of HTTP redirects followed, each revalidated for SSRF.
+    max_redirects: int = int(os.getenv("FETCHER_MAX_REDIRECTS", "5"))
 
     class Config:
         """Pydantic config."""
@@ -86,11 +107,38 @@ class JWTConfig(BaseModel):
     @field_validator('secret_key')
     @classmethod
     def validate_secret_key(cls, v: str) -> str:
-        """Ensure JWT secret key is set and not the default insecure value."""
-        if not v or v == "dev-insecure-change-me":
-            raise ValueError("JWT_SECRET_KEY must be set to a secure random value (min 32 chars)")
-        if len(v) < 32:
-            raise ValueError("JWT_SECRET_KEY must be at least 32 characters long")
+        """Ensure JWT secret key is set, long enough, and not predictable.
+
+        Length alone is not strength: ``"a" * 32`` or a padded dictionary word
+        still lets an attacker forge tokens. Require at least 32 UTF-8 bytes,
+        a minimum number of distinct characters, and reject known placeholders.
+        Generate one with ``python -c "import secrets; print(secrets.token_urlsafe(48))"``.
+        """
+        v = (v or "").strip()
+        if not v:
+            raise ValueError("JWT_SECRET_KEY must be set to a secure random value")
+        if v.lower() in _WEAK_JWT_SECRETS:
+            raise ValueError("JWT_SECRET_KEY is a known placeholder; generate a random key")
+        if len(v.encode("utf-8")) < 32:
+            raise ValueError("JWT_SECRET_KEY must be at least 32 bytes long")
+        if len(set(v)) < 8:
+            raise ValueError(
+                "JWT_SECRET_KEY looks predictable (too few distinct characters); "
+                "generate a random key"
+            )
+        # Reject keys made of one short repeated pattern (e.g. "abcd" * 8).
+        for period in range(1, min(8, len(v)) + 1):
+            if len(v) % period == 0 and v == v[:period] * (len(v) // period):
+                raise ValueError("JWT_SECRET_KEY is a repeated pattern; generate a random key")
+        return v
+
+    @field_validator('algorithm')
+    @classmethod
+    def validate_algorithm(cls, v: str) -> str:
+        """Only allow symmetric HMAC algorithms that match a shared secret key."""
+        allowed = {"HS256", "HS384", "HS512"}
+        if v not in allowed:
+            raise ValueError(f"JWT_ALGORITHM must be one of {sorted(allowed)}")
         return v
 
     class Config:
@@ -222,9 +270,20 @@ class Settings(BaseModel):
         os.getenv("CONTENT_ANALYZER_MAX_CONCURRENCY", "5")
     )
 
+    # Reverse proxies whose X-Forwarded-For / X-Real-IP headers are trusted.
+    # Empty by default: forwarded headers are ignored and the socket peer
+    # address is recorded, so clients cannot spoof their source IP.
+    trusted_proxies: tuple[str, ...] = tuple(
+        p.strip()
+        for p in os.getenv("TRUSTED_PROXIES", "").split(",")
+        if p.strip()
+    )
+
     # Digest delivery scaling (for large subscriber bases, e.g. 100k+ users).
     # Max parallel Brevo API calls opened at once.
     digest_max_concurrency: int = int(os.getenv("DIGEST_MAX_CONCURRENCY", "10"))
+    # Hard cap on articles included in one user's digest.
+    digest_max_articles: int = int(os.getenv("DIGEST_MAX_ARTICLES", "50"))
     # Users sent per Brevo API call (one call is reused for the chunk).
     digest_batch_size: int = int(os.getenv("DIGEST_BATCH_SIZE", "200"))
     # Subscribers fetched from the DB per page (keyset pagination).

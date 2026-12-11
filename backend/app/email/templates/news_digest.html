@@ -117,7 +117,7 @@
     {% endif %}
 
     <div class="article-title">
-      <a href="{{ article.url }}" target="_blank">{{ article.title }}</a>
+      {% if article.url %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}
     </div>
 
     {% if article.summary %}
@@ -132,14 +132,16 @@
     </div>
     {% endif %}
 
-    {% if article.news_type == "article" %}
-    <a href="{{ article.url }}" class="read-more" target="_blank">Read full article →</a>
-    {% elif article.news_type == "blog_post" %}
-    <a href="{{ article.url }}" class="read-more" target="_blank">Read the post →</a>
-    {% elif article.news_type == "video" %}
-    <a href="{{ article.url }}" class="read-more" target="_blank">Watch the video →</a>
-    {% else %}
-    <a href="{{ article.url }}" class="read-more" target="_blank">Read more →</a>
+    {% if article.url %}
+      {% if article.news_type == "article" %}
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read full article →</a>
+      {% elif article.news_type == "blog_post" %}
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read the post →</a>
+      {% elif article.news_type == "video" %}
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Watch the video →</a>
+      {% else %}
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read more →</a>
+      {% endif %}
     {% endif %}
 
   </div>

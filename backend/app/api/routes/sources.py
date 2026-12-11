@@ -19,23 +19,33 @@ from app.storage.cache import cached, invalidate_on_update
 router = APIRouter()
 
 
-@router.get("/sources", response_model=list[SourceOut], tags=["sources"])
+@router.get(
+    "/sources",
+    response_model=list[SourceOut],
+    tags=["sources"],
+    dependencies=[Depends(require_admin)],
+)
 @cached("sources")
 def list_sources(
     db: Annotated[Session, Depends(get_db)],
     active_only: bool = Query(False),
 ) -> list[SourceOut]:
-    """List all ingestion sources."""
+    """List all ingestion sources (admin only)."""
     return IngestionSourceService(db).list_sources(active_only=active_only)
 
 
-@router.get("/sources/{source_id}", response_model=SourceOut, tags=["sources"])
+@router.get(
+    "/sources/{source_id}",
+    response_model=SourceOut,
+    tags=["sources"],
+    dependencies=[Depends(require_admin)],
+)
 @cached("source_by_id")
 def get_source(
     source_id: int,
     db: Annotated[Session, Depends(get_db)],
 ) -> SourceOut:
-    """Get a specific source by ID."""
+    """Get a specific source by ID (admin only)."""
     svc = IngestionSourceService(db)
     row = svc.get_by_id(source_id)
     if not row:

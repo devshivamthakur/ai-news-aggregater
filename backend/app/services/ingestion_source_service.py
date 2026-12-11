@@ -15,6 +15,7 @@ from app.data.default_sources import (
 from app.logging.logger import logger
 from app.models import IngestionSource
 from app.models.source import SourceStatus, SourceType
+from app.utils.url_security import UnsafeUrlError, validate_public_http_url
 
 # Identifiers that were previously seeded but are now confirmed dead
 # (e.g. 404/403 feeds, channels that no longer exist). sync_defaults()
@@ -251,6 +252,28 @@ class IngestionSourceService:
             "github_sources": len(DEFAULT_GITHUB_SOURCES),
         }
 
+    def _validate_identifier(self, source_type: str, identifier: str) -> str:
+        """Validate a source identifier before it is stored.
+
+        RSS and Medium identifiers are URLs that the server later fetches, so
+        they must be public http(s) destinations (no credentials, no private /
+        loopback / link-local hosts). Any other source type whose identifier
+        looks like a URL is validated the same way.
+        """
+        value = (identifier or "").strip()
+        if not value:
+            raise ValueError("identifier is required")
+        is_url_type = source_type in (SourceType.RSS.value, SourceType.MEDIUM.value)
+        looks_like_url = value.lower().startswith(("http://", "https://"))
+        if is_url_type or looks_like_url:
+            try:
+                # DNS may be unavailable at creation time; the fetch path
+                # re-resolves and rejects non-public addresses before use.
+                validate_public_http_url(value, resolve=True, allow_dns_failure=True)
+            except UnsafeUrlError as e:
+                raise ValueError(f"Invalid source identifier: {e}") from e
+        return value
+
     def create(
         self,
         *,
@@ -277,7 +300,7 @@ class IngestionSourceService:
         row = IngestionSource(
             source_type=source_type,
             display_name=display_name,
-            identifier=identifier.strip(),
+            identifier=self._validate_identifier(source_type, identifier),
             description=description,
             category=category,
             is_active=is_active,
@@ -297,13 +320,21 @@ class IngestionSourceService:
         if not row:
             return None
 
+        if fields.get("identifier") is not None:
+            fields["identifier"] = self._validate_identifier(
+                row.source_type, fields["identifier"]
+            )
+
         for key, value in fields.items():
             if value is not None and hasattr(row, key):
                 setattr(row, key, value)
 
-        # Update status based on is_active if provided
-        if "is_active" in fields:
-            row.status = SourceStatus.ACTIVE if fields["is_active"] else SourceStatus.INACTIVE
+        # Only an explicit boolean may change the enabled state; a partial
+        # patch that omits is_active (or sends null) must preserve it.
+        if fields.get("is_active") is not None:
+            enabled = bool(fields["is_active"])
+            row.is_active = enabled
+            row.status = SourceStatus.ACTIVE if enabled else SourceStatus.INACTIVE
 
         self._db.commit()
         self._db.refresh(row)

@@ -53,11 +53,11 @@ class NewsService:
             db.add(news)
             db.commit()
             db.refresh(news)
-            logger.info(f"Created news: {title[:50]}...")
+            logger.info("Created news id=%s", news.id)
             return news
         except IntegrityError:
             db.rollback()
-            logger.info(f"Skipping duplicate news (url already exists): {url}")
+            logger.info("Skipping duplicate news (url already exists)")
             return None
         except Exception as e:
             db.rollback()

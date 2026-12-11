@@ -21,10 +21,48 @@ def _email_local_ok(v: str) -> str:
 
 LocalEmailStr = Annotated[str, AfterValidator(_email_local_ok)]
 
+# bcrypt only considers the first 72 bytes of a password; longer inputs raise
+# in bcrypt 5. Reject them at the API boundary with a normal 422 instead.
+MAX_PASSWORD_BYTES = 72
+MAX_INTERESTS = 50
+MAX_INTEREST_LENGTH = 100
+
+
+def _bcrypt_password_ok(v: str) -> str:
+    if len(v.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        raise ValueError(
+            f"Password must be at most {MAX_PASSWORD_BYTES} bytes when UTF-8 encoded"
+        )
+    return v
+
+
+BcryptPassword = Annotated[str, AfterValidator(_bcrypt_password_ok)]
+
+
+def _normalize_interests(values: list[str]) -> list[str]:
+    """Strip, deduplicate, bound, and length-check interest entries."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in values:
+        value = str(raw).strip()
+        if not value:
+            continue
+        if len(value) > MAX_INTEREST_LENGTH:
+            raise ValueError(
+                f"Each interest must be at most {MAX_INTEREST_LENGTH} characters"
+            )
+        if value in seen:
+            continue
+        seen.add(value)
+        result.append(value)
+    if len(result) > MAX_INTERESTS:
+        raise ValueError(f"At most {MAX_INTERESTS} interests are allowed")
+    return result
+
 
 class UserRegister(BaseModel):
     email: LocalEmailStr
-    password: str = Field(min_length=8, max_length=128)
+    password: BcryptPassword = Field(min_length=8, max_length=128)
     name: str = Field(min_length=1, max_length=255)
 
     @field_validator("name")
@@ -38,7 +76,7 @@ class UserRegister(BaseModel):
 
 class UserLogin(BaseModel):
     email: LocalEmailStr
-    password: str = Field(min_length=1, max_length=128)
+    password: BcryptPassword = Field(min_length=1, max_length=128)
 
 
 class TokenPairOut(BaseModel):
@@ -70,14 +108,21 @@ class UserMeOut(BaseModel):
 class UserUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
     interests: list[str] | None = None
-    preferred_language: str | None = None
+    preferred_language: str | None = Field(None, max_length=10)
+
+    @field_validator("interests")
+    @classmethod
+    def interests_bounded(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return v
+        return _normalize_interests(v)
 
 
 class SubscriptionUpdate(BaseModel):
     digest_subscribed: bool | None = None
-    digest_frequency: str | None = None
+    digest_frequency: str | None = Field(None, max_length=20)
 
 
 class PasswordChange(BaseModel):
-    current_password: str
-    new_password: str = Field(min_length=8, max_length=128)
+    current_password: BcryptPassword
+    new_password: BcryptPassword = Field(min_length=8, max_length=128)

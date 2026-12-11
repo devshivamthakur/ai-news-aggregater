@@ -25,6 +25,19 @@ import { cn } from "@/shared/cn";
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 400;
 
+/** Only absolute http(s) URLs may become href/src values. */
+function safeExternalUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function NewsPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -263,15 +276,18 @@ export default function NewsPage() {
             )}
             aria-busy={isLoading}
           >
-            {news.map((item) => (
+            {news.map((item) => {
+              const articleUrl = safeExternalUrl(item.url);
+              const imageUrl = safeExternalUrl(item.image_url);
+              return (
               <article
                 key={item.id}
                 className="card card-hover group flex items-start gap-5"
               >
-                {item.image_url && (
+                {imageUrl && (
                   <div className="relative hidden h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:block">
                     <img
-                      src={item.image_url}
+                      src={imageUrl}
                       alt={item.title}
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -293,15 +309,19 @@ export default function NewsPage() {
                   </div>
 
                   <h2 className="text-lg font-semibold text-stone-900">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/title flex items-start gap-1 transition-colors hover:text-brand-600"
-                    >
+                    {articleUrl ? (
+                      <a
+                        href={articleUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/title flex items-start gap-1 transition-colors hover:text-brand-600"
+                      >
+                        <span className="line-clamp-2">{item.title}</span>
+                        <ExternalLink className="mt-1 h-4 w-4 flex-shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/title:translate-x-0 group-hover/title:opacity-100" />
+                      </a>
+                    ) : (
                       <span className="line-clamp-2">{item.title}</span>
-                      <ExternalLink className="mt-1 h-4 w-4 flex-shrink-0 -translate-x-1 opacity-0 transition-all duration-200 group-hover/title:translate-x-0 group-hover/title:opacity-100" />
-                    </a>
+                    )}
                   </h2>
 
                   {item.summary && (
@@ -321,7 +341,8 @@ export default function NewsPage() {
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {/* Skeleton shimmer below the list during page transitions (stale-while-revalidate). */}

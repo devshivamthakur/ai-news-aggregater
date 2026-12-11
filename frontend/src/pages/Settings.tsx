@@ -95,7 +95,11 @@ export default function SettingsPage() {
     if (!silent) setIsLoading(true);
     try {
       const [sourcesData, categoriesData] = await Promise.all([
-        api.get<IngestionSource[]>("/sources"),
+        // Source listings are admin-only on the API; skip the request (and
+        // the resulting 403) for regular users.
+        isAdmin
+          ? api.get<IngestionSource[]>("/sources")
+          : Promise.resolve([] as IngestionSource[]),
         api.get<Category[]>("/categories", { active_only: true }),
       ]);
       setSources(sourcesData);
@@ -106,7 +110,7 @@ export default function SettingsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [toast]);
+  }, [toast, isAdmin]);
 
   useEffect(() => {
     if (isAuthenticated) {

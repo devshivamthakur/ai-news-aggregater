@@ -3,9 +3,12 @@ from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
+from app.config.settings import settings
+from app.fetchers.base import safe_http_get
 from app.fetchers.models import WebContent
-from app.logging.logger import logger
+from app.logging.logger import logger, safe_log_text, safe_log_url
 from app.utils.errors import retry_on_failure
+from app.utils.url_security import UnsafeUrlError
 
 
 class WebScraper:
@@ -15,16 +18,21 @@ class WebScraper:
         self.headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         }
-        self.timeout = 15
+        self.timeout = settings.fetcher.timeout
 
     @retry_on_failure(max_retries=3, delay=2.0)
     def fetch_content(self, url: str, source_name: str = "Web") -> WebContent | None:
         """Fetch and parse content from a web URL."""
         try:
-            response = requests.get(url, timeout=self.timeout, headers=self.headers)
-            response.raise_for_status()
+            body, encoding = safe_http_get(
+                url, headers=self.headers, timeout=self.timeout
+            )
+            try:
+                text = body.decode(encoding, errors="replace")
+            except LookupError:
+                text = body.decode("utf-8", errors="replace")
 
-            soup = BeautifulSoup(response.content, 'html.parser')
+            soup = BeautifulSoup(text, 'html.parser')
 
             # Extract title
             title = None
@@ -45,7 +53,8 @@ class WebScraper:
                 content = soup.get_text(separator=' ', strip=True)
 
             # Limit content length
-            content = content[:5000] if len(content) > 5000 else content
+            max_length = settings.fetcher.content_max_length
+            content = content[:max_length] if len(content) > max_length else content
 
             return WebContent(
                 title=title,
@@ -54,11 +63,11 @@ class WebScraper:
                 published_at=datetime.now(timezone.utc),
                 source=source_name
             )
-        except requests.RequestException as e:
-            logger.error(f"Failed to fetch {url}: {e}")
+        except (requests.RequestException, UnsafeUrlError) as e:
+            logger.error("Failed to fetch %s: %s", safe_log_url(url), safe_log_text(e))
             return None
         except Exception as e:
-            logger.error(f"Error parsing {url}: {e}")
+            logger.error("Error parsing %s: %s", safe_log_url(url), safe_log_text(e))
             return None
 
     def fetch_multiple(self, urls: list[str], source_name: str = "Web") -> list[WebContent]:

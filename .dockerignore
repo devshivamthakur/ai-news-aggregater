@@ -1,0 +1,33 @@
+# Root build context is used by the root Dockerfile (Render). Keep secrets,
+# local environments, VCS data, and unrelated projects out of the image.
+.git
+.gitignore
+.DS_Store
+*.log
+
+# Secret / local-only environment files
+backend/.env
+backend/.env.*
+.env
+.env.*
+!.env.example
+
+# Python virtualenvs, caches, and build artifacts
+backend/.venv
+backend/venv
+backend/**/__pycache__
+backend/__pycache__
+backend/.pytest_cache
+backend/.ruff_cache
+backend/.mypy_cache
+backend/htmlcov
+backend/.coverage
+backend/*.egg-info
+
+# Tests and docs are not needed at runtime
+backend/tests
+
+# The root image only serves the backend; the UI and marketing site are
+# built and deployed separately.
+frontend
+marketing

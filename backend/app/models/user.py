@@ -142,7 +142,12 @@ class User(Base):
         """Check if account is currently locked."""
         if self.locked_until is None:
             return False
-        return datetime.now(timezone.utc) < self.locked_until
+        locked_until = self.locked_until
+        # The column is timezone-naive in several databases; treat stored
+        # values as UTC before comparing with an aware "now".
+        if locked_until.tzinfo is None:
+            locked_until = locked_until.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) < locked_until
 
     def __repr__(self):
         return f"<User(id={self.id}, email={self.email}, role={self.role})>"

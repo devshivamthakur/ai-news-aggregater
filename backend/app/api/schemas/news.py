@@ -34,9 +34,9 @@ class NewsListOut(BaseModel):
 
 
 class NewsSearchParams(BaseModel):
-    q: str | None = None
-    category: str | None = None
-    source: str | None = None
-    news_type: str | None = None
+    q: str | None = Field(default=None, max_length=200)
+    category: str | None = Field(default=None, max_length=100)
+    source: str | None = Field(default=None, max_length=255)
+    news_type: str | None = Field(default=None, max_length=50)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)

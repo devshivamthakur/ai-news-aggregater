@@ -1,5 +1,6 @@
 """FastAPI dependencies with RBAC and enterprise patterns."""
 
+import ipaddress
 from collections.abc import Generator
 from typing import Annotated
 
@@ -7,7 +8,7 @@ from fastapi import Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.api.security import decode_access_token
+from app.api.security import decode_access_token, token_predates_password_change
 from app.config.settings import settings
 from app.models import User, UserRole, UserStatus
 from app.storage.db import SessionLocal
@@ -48,8 +49,11 @@ def get_current_user(
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account inactive")
 
-    if user.status == UserStatus.SUSPENDED:
-        raise HTTPException(status_code=403, detail="Account suspended")
+    if user.status in (UserStatus.INACTIVE, UserStatus.SUSPENDED):
+        raise HTTPException(status_code=403, detail="Account inactive or suspended")
+
+    if token_predates_password_change(data, user):
+        raise HTTPException(status_code=401, detail="Token expired after password change")
 
     if user.is_locked:
         raise HTTPException(status_code=403, detail="Account temporarily locked")
@@ -99,9 +103,32 @@ def require_admin_key(x_api_key: str | None = Header(None, alias="X-API-Key")) -
 
 
 def get_client_ip(request: Request) -> str:
-    """Extract client IP from request."""
-    if "x-forwarded-for" in request.headers:
-        return request.headers["x-forwarded-for"].split(",")[0].strip()
-    if request.client:
-        return request.client.host
+    """Extract the client IP from a request.
+
+    Forwarded headers are only trusted when the direct peer is a configured
+    trusted reverse proxy; otherwise any client could spoof its source IP.
+    """
+    peer = request.client.host if request.client else None
+
+    if peer and peer in settings.trusted_proxies:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            # The first entry is the original client when every hop is trusted.
+            candidate = forwarded.split(",")[0].strip()
+            try:
+                return str(ipaddress.ip_address(candidate))
+            except ValueError:
+                pass
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            try:
+                return str(ipaddress.ip_address(real_ip.strip()))
+            except ValueError:
+                pass
+
+    if peer:
+        try:
+            return str(ipaddress.ip_address(peer))
+        except ValueError:
+            return peer
     return "unknown"

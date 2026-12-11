@@ -5,9 +5,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.logging.logger import logger
+from app.logging.logger import logger, safe_log_url
 from app.models import News, NewsStatus, NewsType
 from app.storage.base import BaseRepository
+from app.storage.cache import invalidate_on_update
 
 
 class NewsRepository(BaseRepository):
@@ -20,7 +21,7 @@ class NewsRepository(BaseRepository):
         """Get existing news by URL or create new."""
         existing = self.filter_one(url=url)
         if existing:
-            logger.info(f"News URL already exists: {url}")
+            logger.info("News URL already exists: %s", safe_log_url(url))
             return existing, False
 
         article_data['url'] = url
@@ -135,13 +136,14 @@ class NewsService:
             db.add(news)
             db.commit()
             db.refresh(news)
-            logger.info(f"Created news: {title[:50]}...")
+            logger.info("Created news id=%s", news.id)
             return news
         except Exception as e:
             db.rollback()
             logger.error(f"Failed to create news: {e}")
             return None
 
+    @invalidate_on_update("news_list", "news_by_id", "admin_stats")
     def delete_all_news(self) -> int:
         """Delete all news articles from the database.
 

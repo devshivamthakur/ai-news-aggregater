@@ -1,6 +1,6 @@
 """Tests for the GitHub trending repository fetcher."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import requests as requests_module
@@ -58,11 +58,12 @@ def test_fetch_trending_queries_each_topic_and_merges():
     assert repos[0].stars == 12345
 
     # One request per topic, each with AND-safe qualifiers.
+    expected_since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
     assert mock_get.call_count == 2
     first_query = mock_get.call_args_list[0].kwargs["params"]["q"]
-    assert first_query == "topic:ai created:>2026-11-11"
+    assert first_query == f"topic:ai created:>{expected_since}"
     second_query = mock_get.call_args_list[1].kwargs["params"]["q"]
-    assert second_query == "topic:llm created:>2026-11-11"
+    assert second_query == f"topic:llm created:>{expected_since}"
     for call in mock_get.call_args_list:
         params = call.kwargs["params"]
         assert params["sort"] == "stars"

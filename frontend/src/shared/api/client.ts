@@ -71,9 +71,18 @@ function extractErrorMessage(error: AxiosError<{ detail?: unknown }>): string {
   return error.message || "An error occurred";
 }
 
+/** Sentinel returned when a refresh finished after the session it belonged to
+ *  was replaced or cleared (logout, login, account switch). */
+const REFRESH_CANCELLED = Symbol("refresh-cancelled");
+type RefreshResult = string | null | typeof REFRESH_CANCELLED;
+
 class ApiClient {
   private client: AxiosInstance;
-  private refreshPromise: Promise<string | null> | null = null;
+  private refreshPromise: Promise<RefreshResult> | null = null;
+  private refreshPromiseEpoch = -1;
+  /** Incremented whenever the stored session changes; stale refreshes must
+   *  never write tokens into a newer session. */
+  private sessionEpoch = 0;
 
   constructor() {
     this.client = axios.create({
@@ -126,11 +135,16 @@ class ApiClient {
 
         if (hadSession) {
           // One silent refresh, then replay the original request.
-          const newToken = await this.refreshToken();
-          if (newToken) {
+          const result = await this.refreshToken();
+          if (result === REFRESH_CANCELLED) {
+            // Another session replaced this one while the refresh was in
+            // flight: never clear or overwrite the newer session's tokens.
+            return reject();
+          }
+          if (result) {
             config._retried = true;
             if (config.headers) {
-              config.headers.Authorization = `Bearer ${newToken}`;
+              config.headers.Authorization = `Bearer ${result}`;
             }
             return this.client(config);
           }
@@ -148,9 +162,10 @@ class ApiClient {
     );
   }
 
-  private async refreshToken(): Promise<string | null> {
-    // Prevent multiple simultaneous refresh requests
-    if (this.refreshPromise) {
+  private async refreshToken(): Promise<RefreshResult> {
+    const epoch = this.sessionEpoch;
+    // Prevent multiple simultaneous refresh requests for the same session.
+    if (this.refreshPromise && this.refreshPromiseEpoch === epoch) {
       return this.refreshPromise;
     }
 
@@ -159,23 +174,41 @@ class ApiClient {
       return null;
     }
 
-    this.refreshPromise = this.client
+    this.refreshPromiseEpoch = epoch;
+    const promise: Promise<RefreshResult> = this.client
       .post("/refresh", { refresh_token: refreshToken })
       .then((response) => {
+        // A logout/login/account switch happened while the request was in
+        // flight: discard this response instead of restoring session A.
+        if (
+          this.sessionEpoch !== epoch ||
+          localStorage.getItem("refresh_token") !== refreshToken
+        ) {
+          return REFRESH_CANCELLED;
+        }
         const { access_token, refresh_token } = response.data;
         localStorage.setItem("access_token", access_token);
         localStorage.setItem("refresh_token", refresh_token);
-        return access_token;
+        return access_token as string;
       })
       .catch(() => {
+        if (
+          this.sessionEpoch !== epoch ||
+          localStorage.getItem("refresh_token") !== refreshToken
+        ) {
+          return REFRESH_CANCELLED;
+        }
         this.clearTokens();
         return null;
       })
       .finally(() => {
-        this.refreshPromise = null;
+        if (this.refreshPromise === promise) {
+          this.refreshPromise = null;
+        }
       });
 
-    return this.refreshPromise;
+    this.refreshPromise = promise;
+    return promise;
   }
 
   async get<T>(url: string, params?: Record<string, unknown>, config?: { signal?: AbortSignal }): Promise<T> {
@@ -199,11 +232,13 @@ class ApiClient {
   }
 
   setTokens(accessToken: string, refreshToken: string) {
+    this.sessionEpoch += 1;
     localStorage.setItem("access_token", accessToken);
     localStorage.setItem("refresh_token", refreshToken);
   }
 
   setToken(token: string | null) {
+    this.sessionEpoch += 1;
     if (token) {
       localStorage.setItem("access_token", token);
     } else {
@@ -219,6 +254,7 @@ class ApiClient {
   }
 
   clearTokens() {
+    this.sessionEpoch += 1;
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
   }

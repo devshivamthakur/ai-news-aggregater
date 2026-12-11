@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.logging.logger import logger
@@ -26,8 +27,17 @@ class CategoryService:
         return self._db.query(Category).filter(Category.id == category_id).first()
 
     def get_by_name(self, name: str) -> Category | None:
-        """Get category by name."""
-        return self._db.query(Category).filter(Category.name.ilike(name)).first()
+        """Get category by exact name, case-insensitively.
+
+        Uses equality rather than ILIKE so ``%`` and ``_`` in a name are
+        treated literally instead of as SQL wildcards.
+        """
+        normalized = (name or "").strip()
+        return (
+            self._db.query(Category)
+            .filter(func.lower(Category.name) == normalized.lower())
+            .first()
+        )
 
     def create(
         self,

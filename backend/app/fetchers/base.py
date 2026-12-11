@@ -1,13 +1,16 @@
 """Abstract base fetcher for consistent news fetching patterns."""
 
+import time
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urljoin
 
 import requests
 
-from app.logging.logger import logger
-
+from app.config.settings import settings
+from app.logging.logger import logger, safe_log_text, safe_log_url
+from app.utils.url_security import UnsafeUrlError, validate_public_http_url
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -15,6 +18,79 @@ DEFAULT_HEADERS = {
         "(KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
     )
 }
+
+
+def safe_http_get(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: int = 20,
+    max_bytes: int | None = None,
+    max_redirects: int | None = None,
+) -> tuple[bytes, str]:
+    """Fetch an HTTP(S) URL with SSRF and response-size protections.
+
+    Every hop (the initial URL and each redirect target) is validated to be a
+    public http(s) destination, redirects are followed manually, and the body
+    is streamed with a hard byte cap so a hostile server cannot exhaust memory.
+
+    Returns:
+        ``(body_bytes, encoding)``.
+
+    Raises:
+        UnsafeUrlError: On an unsafe URL, too many redirects, or oversized body.
+        requests.RequestException: On network/HTTP errors.
+    """
+    max_bytes = max_bytes if max_bytes is not None else settings.fetcher.max_response_bytes
+    max_redirects = (
+        max_redirects if max_redirects is not None else settings.fetcher.max_redirects
+    )
+    headers = headers or DEFAULT_HEADERS
+    current_url = url
+    deadline = time.monotonic() + timeout
+
+    for _ in range(max_redirects + 1):
+        validate_public_http_url(current_url, resolve=True)
+        response = requests.get(
+            current_url,
+            headers=headers,
+            timeout=timeout,
+            allow_redirects=False,
+            stream=True,
+        )
+        try:
+            if 300 <= response.status_code < 400:
+                location = response.headers.get("location")
+                if not location:
+                    raise UnsafeUrlError("Redirect response without a Location header")
+                current_url = urljoin(current_url, location)
+                continue
+
+            response.raise_for_status()
+            content_length = response.headers.get("content-length")
+            if content_length:
+                try:
+                    if int(content_length) > max_bytes:
+                        raise UnsafeUrlError("Response is larger than the allowed limit")
+                except ValueError:
+                    pass
+
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in response.iter_content(chunk_size=64 * 1024):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > max_bytes:
+                    raise UnsafeUrlError("Response exceeded the allowed size while streaming")
+                if time.monotonic() > deadline:
+                    raise UnsafeUrlError("Response exceeded the time budget")
+                chunks.append(chunk)
+            return b"".join(chunks), response.encoding or "utf-8"
+        finally:
+            response.close()
+
+    raise UnsafeUrlError("Too many redirects")
 
 
 def fetch_feed_bytes(url: str, *, timeout: int = 20) -> str | None:
@@ -25,17 +101,26 @@ def fetch_feed_bytes(url: str, *, timeout: int = 20) -> str | None:
     - send a browser-like User-Agent,
     - honour a timeout,
     - ignore the server's ``Content-Type`` (GitHub raw serves feeds as
-      ``text/plain``, which feedparser otherwise refuses to parse).
+      ``text/plain``, which feedparser otherwise refuses to parse),
+    - reject private/internal destinations and cap the response size.
 
     Returns the decoded body, or ``None`` on failure.
     """
     try:
-        response = requests.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
-        response.raise_for_status()
-        # Let requests infer the correct encoding; fall back to utf-8.
-        return response.text
+        body, encoding = safe_http_get(url, timeout=timeout)
+        try:
+            return body.decode(encoding, errors="replace")
+        except LookupError:
+            return body.decode("utf-8", errors="replace")
+    except UnsafeUrlError as e:
+        logger.warning(
+            "Refused to download feed %s: %s", safe_log_url(url), safe_log_text(e)
+        )
+        return None
     except requests.RequestException as e:
-        logger.warning("Failed to download feed %s: %s", url, e)
+        logger.warning(
+            "Failed to download feed %s: %s", safe_log_url(url), safe_log_text(e)
+        )
         return None
 
 

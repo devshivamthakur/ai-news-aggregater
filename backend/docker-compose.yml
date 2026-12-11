@@ -1,18 +1,22 @@
 version: "3.9"
 
+# Local development stack.
+# Credentials are never committed: export POSTGRES_PASSWORD (and optionally
+# POSTGRES_USER / POSTGRES_DB) before `docker compose up`. The database port is
+# bound to localhost only, so it is not reachable from other machines.
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ai_news
-      POSTGRES_PASSWORD: ai_news_pass
-      POSTGRES_DB: ai_news
+      POSTGRES_USER: ${POSTGRES_USER:-ai_news}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}
+      POSTGRES_DB: ${POSTGRES_DB:-ai_news}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ai_news"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ai_news}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,7 +27,7 @@ services:
       dockerfile: Dockerfile
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://ai_news:ai_news_pass@db:5432/ai_news
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ai_news}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}@db:5432/${POSTGRES_DB:-ai_news}
     ports:
       - "8000:8000"
     depends_on:

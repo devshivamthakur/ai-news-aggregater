@@ -12,13 +12,18 @@ from app.fetchers.blog_fetcher import rss_scraper
 from app.fetchers.github_fetcher import github_scraper
 from app.fetchers.models import BlogPost, ChannelVideo, RepoItem
 from app.fetchers.video_fetcher import youtube_scraper
-from app.logging.logger import logger
+from app.logging.logger import logger, mask_email, safe_log_text
 from app.models import NewsType
 from app.processors.content_analyzer import ContentAnalyzerInstance
 from app.services.ingestion_source_service import IngestionSourceService
-from app.storage.crud import NewsService
 from app.storage.cache import cache
+from app.storage.crud import NewsService
 from app.storage.db import SessionLocal, create_tables
+from app.utils.url_security import is_safe_http_url
+
+# Bounds applied before remote content reaches the LLM or the database.
+MAX_TITLE_LENGTH = 300
+MAX_ITEMS_PER_RUN = 500
 
 
 async def _fetch_rss_feeds(
@@ -153,12 +158,13 @@ async def _analyze_all_content(
         return []
 
     items = []
+    max_body = settings.fetcher.content_max_length
     for news_item in all_news:
         body = _get_item_body(news_item)
         items.append(
             (
-                news_item.title,
-                body,
+                (news_item.title or "")[:MAX_TITLE_LENGTH],
+                body[:max_body],
             )
         )
 
@@ -178,6 +184,19 @@ def _filter_new_items(
     duplicates never waste an LLM call and the insert never trips the
     ``news_url_key`` unique constraint.
     """
+    if not all_news:
+        return []
+
+    # Only absolute http(s) URLs may be persisted or later rendered as links.
+    safe_items = []
+    for item in all_news:
+        if is_safe_http_url(item.url):
+            safe_items.append(item)
+        else:
+            logger.warning(
+                "Skipping item with unsafe URL: %s", safe_log_text(item.title)
+            )
+    all_news = safe_items
     if not all_news:
         return []
 
@@ -246,7 +265,9 @@ def _store_news_items(
                     logger.error("Failed to analyze news: %s", analysis)
                     continue
                 summary, category = analysis.summary, analysis.category
-                body = _get_item_body(news_item)
+                body = _get_item_body(news_item)[: settings.fetcher.content_max_length]
+                safe_title = (news_item.title or "")[:MAX_TITLE_LENGTH]
+                safe_category = (category or "Uncategorized")[:100]
                 news_type = (
                     NewsType.VIDEO
                     if isinstance(news_item, ChannelVideo)
@@ -256,10 +277,10 @@ def _store_news_items(
                 )
                 news_record = NewsService.create_news(
                     db=db,
-                    title=news_item.title,
+                    title=safe_title,
                     content=body,
                     summary=summary,
-                    category=category,
+                    category=safe_category,
                     source=news_item.source,
                     url=news_item.url,
                     published_at=(
@@ -289,7 +310,7 @@ def _store_news_items(
                             news_type=news_record.news_type,
                         )
                     )
-                    logger.info("Stored news: %s...", news_record.title[:50])
+                    logger.info("Stored news id=%s", news_record.id)
             except Exception as e:
                 logger.error("Failed to process news: %s", e)
 
@@ -381,18 +402,26 @@ def _send_email_to_user(
     O(interests) per user instead of O(total_news).
     """
     try:
-        user_interests = user.interests or []
+        # Normalize once: duplicates would otherwise duplicate every matching
+        # article in the digest, multiplying shared CPU/email work.
+        user_interests = list(dict.fromkeys(user.interests or []))
         if user_interests:
-            matched = []
+            matched_by_id = {}
             for interest in user_interests:
-                matched.extend(news_by_category.get(interest, []))
+                for news_item in news_by_category.get(interest, []):
+                    matched_by_id.setdefault(news_item.id, news_item)
+            matched = list(matched_by_id.values())
         else:
             matched = [n for items in news_by_category.values() for n in items]
+            matched = list({n.id: n for n in matched}.values())
 
+        matched = matched[: settings.digest_max_articles]
         user_news = email_sender.build_digest_articles(matched, user_interests)
 
         if user_news:
-            logger.info("Sending %s news items to %s", len(user_news), user.email)
+            logger.info(
+                "Sending %s news items to %s", len(user_news), mask_email(user.email)
+            )
             email_sender.send_news_digest(
                 user_email=user.email,
                 user_name=user.name or user.email.split("@")[0],
@@ -400,10 +429,10 @@ def _send_email_to_user(
                 user_interests=user_interests,
             )
         else:
-            logger.info("No matching news for user %s", user.email)
+            logger.info("No matching news for user %s", mask_email(user.email))
 
     except Exception as e:
-        logger.error("Failed to send email to %s: %s", user.email, e)
+        logger.error("Failed to send email to %s: %s", mask_email(user.email), safe_log_text(e))
 
 
 async def _deliver_digests(stored_news: list) -> None:
@@ -504,6 +533,14 @@ async def aggregate_and_email() -> None:
         all_news.extend(all_medium)
         all_news.extend(all_youtube)
         all_news.extend(all_github)
+
+        if len(all_news) > MAX_ITEMS_PER_RUN:
+            logger.warning(
+                "Fetched %s items; processing only the first %s this run",
+                len(all_news),
+                MAX_ITEMS_PER_RUN,
+            )
+            all_news = all_news[:MAX_ITEMS_PER_RUN]
 
         logger.info("Total fetched items: %s", len(all_news))
 

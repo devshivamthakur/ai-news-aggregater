@@ -103,9 +103,21 @@ def test_sync_defaults_preserves_existing_sources(memory_db):
     assert survived_rss.is_active is True
 
     # Row count after first sync + 2 custom, unchanged by the second sync.
-    # 8 RSS + 5 YouTube + 2 Medium + 1 GitHub = 16 defaults + 2 custom.
+    from app.data.default_sources import (
+        DEFAULT_GITHUB_SOURCES,
+        DEFAULT_MEDIUM_SOURCES,
+        DEFAULT_RSS_FEEDS,
+        DEFAULT_YOUTUBE_CHANNELS,
+    )
+
+    expected_defaults = (
+        sum(len(urls) for urls in DEFAULT_RSS_FEEDS.values())
+        + len(DEFAULT_YOUTUBE_CHANNELS)
+        + len(DEFAULT_MEDIUM_SOURCES)
+        + len(DEFAULT_GITHUB_SOURCES)
+    )
     rows = memory_db.query(IngestionSource).all()
-    assert len(rows) == 18
+    assert len(rows) == expected_defaults + 2
 
 
 def test_list_active_filter(memory_db):

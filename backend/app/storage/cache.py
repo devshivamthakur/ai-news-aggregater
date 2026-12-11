@@ -91,6 +91,10 @@ def _json_default(obj: Any) -> Any:
 class RedisCache:
     """Redis cache manager with connection pooling."""
 
+    # Every application key lives under this prefix so a cache flush can never
+    # delete keys owned by other applications sharing the same Redis database.
+    NAMESPACE = "aipulse"
+
     def __init__(self):
         self._client: redis.Redis | None = None
         self._enabled = settings.redis.enabled
@@ -181,20 +185,21 @@ class RedisCache:
         and all keys starting with ``<prefix>:``.
         """
         count = 0
+        namespaced = f"{self.NAMESPACE}:{prefix}"
         if self.client:
             try:
-                count += 1 if self.client.delete(prefix) else 0
+                count += 1 if self.client.delete(namespaced) else 0
             except Exception as e:
                 logger.warning("Redis DELETE error: %s", e)
-        return count + self.delete_pattern(f"{prefix}:*")
+        return count + self.delete_pattern(f"{namespaced}:*")
 
     def flush(self) -> int:
-        """Flush all cached keys, returning the number of keys deleted.
+        """Flush this application's cached keys, returning how many were deleted.
 
-        Uses scan_iter to delete only the application's cache entries
-        (never FLUSHDB, which would wipe unrelated Redis data).
+        Only keys under :attr:`NAMESPACE` are removed; unrelated data in the
+        same Redis database is never touched (and ``FLUSHDB`` is never used).
         """
-        return self.delete_pattern("*")
+        return self.delete_pattern(f"{self.NAMESPACE}:*")
 
     def generate_key(self, prefix: str, *args, **kwargs) -> str:
         """Generate cache key from prefix and arguments.
@@ -214,12 +219,22 @@ class RedisCache:
         raw_key = ":".join(key_parts)
         # Hash long keys to keep them manageable
         if len(raw_key) > 200:
-            return f"{prefix}:{hashlib.md5(raw_key.encode()).hexdigest()}"
-        return raw_key
+            raw_key = f"{prefix}:{hashlib.md5(raw_key.encode()).hexdigest()}"
+        return f"{self.NAMESPACE}:{raw_key}"
 
 
 # Global cache instance
 cache = RedisCache()
+
+
+def _is_cacheable(value: Any) -> bool:
+    """Avoid caching misses and empty results (unbounded key creation)."""
+    if value is None:
+        return False
+    if isinstance(value, (str, bytes, list, tuple, dict, set)) and len(value) == 0:
+        return False
+    items = getattr(value, "items", None)
+    return not (isinstance(items, list) and not items)
 
 
 def cached(prefix: str, ttl: int | None = None):
@@ -239,7 +254,8 @@ def cached(prefix: str, ttl: int | None = None):
                     return cached_value
 
                 result = await func(*args, **kwargs)
-                cache.set(cache_key, result, ttl)
+                if _is_cacheable(result):
+                    cache.set(cache_key, result, ttl)
                 logger.debug("Cache MISS: %s", cache_key)
                 return result
             return async_wrapper
@@ -256,7 +272,8 @@ def cached(prefix: str, ttl: int | None = None):
                     return cached_value
 
                 result = func(*args, **kwargs)
-                cache.set(cache_key, result, ttl)
+                if _is_cacheable(result):
+                    cache.set(cache_key, result, ttl)
                 logger.debug("Cache MISS: %s", cache_key)
                 return result
             return sync_wrapper

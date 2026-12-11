@@ -28,24 +28,40 @@ def get_db() -> Iterator[Session]:
         db.close()
 
 def mask_db_url(url: str) -> str:
-    """Mask the password in a database connection URL for safe logging."""
+    """Mask credentials in a database URL for safe logging.
+
+    Handles both URL userinfo (``user:pass@host``) and credentials passed as
+    query parameters (``?password=...``). If anything cannot be parsed safely,
+    the whole URL is hidden rather than logged.
+    """
     try:
-        from urllib.parse import urlparse
-        parsed = urlparse(url)
-        if parsed.password:
-            netloc = parsed.hostname or ""
-            if parsed.username:
-                if parsed.port:
-                    netloc = f"{parsed.username}:*****@{parsed.hostname}:{parsed.port}"
-                else:
-                    netloc = f"{parsed.username}:*****@{parsed.hostname}"
-            else:
-                if parsed.port:
-                    netloc = f"*****@{parsed.hostname}:{parsed.port}"
-                else:
-                    netloc = f"*****@{parsed.hostname}"
-            return parsed._replace(netloc=netloc).geturl()
-        return url
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+        parsed = urlsplit(url)
+        if not parsed.netloc and not parsed.query:
+            # Relative/sqlite-style URLs have no credentials to mask.
+            return url
+
+        netloc = parsed.hostname or ""
+        if parsed.port:
+            netloc = f"{netloc}:{parsed.port}"
+        if parsed.username:
+            netloc = f"{parsed.username}:*****@{netloc}"
+        elif parsed.password:
+            netloc = f"*****@{netloc}"
+
+        sensitive_query_keys = {
+            "password", "pass", "pwd", "sslpassword", "secret", "token",
+            "api_key", "apikey", "access_token",
+        }
+        query_pairs = parse_qsl(parsed.query, keep_blank_values=True)
+        masked_query = [
+            (key, "*****" if key.lower() in sensitive_query_keys else value)
+            for key, value in query_pairs
+        ]
+        return urlunsplit(
+            (parsed.scheme, netloc, parsed.path, urlencode(masked_query), parsed.fragment)
+        )
     except Exception:
         return "hidden-url"
 

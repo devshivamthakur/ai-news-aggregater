@@ -1,0 +1,12 @@
+# Never copy secret environment files into builder layers or artifacts.
+.env
+.env.*
+!.env.example
+.vercel
+.git
+.gitignore
+node_modules
+dist
+coverage
+*.log
+.DS_Store

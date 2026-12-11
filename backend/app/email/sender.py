@@ -1,10 +1,11 @@
 from datetime import datetime
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config.settings import settings
-from app.logging.logger import logger
+from app.logging.logger import logger, mask_email
+from app.utils.url_security import safe_link
 
 
 class EmailSender:
@@ -13,7 +14,12 @@ class EmailSender:
     def __init__(self):
         """Initialize email sender with template loader."""
         template_dir = Path(__file__).parent / "templates"
-        self.env = Environment(loader=FileSystemLoader(str(template_dir)))
+        # Autoescape HTML: article titles/summaries/sources come from remote
+        # feeds and must never be rendered as markup.
+        self.env = Environment(
+            loader=FileSystemLoader(str(template_dir)),
+            autoescape=select_autoescape(["html", "xml"]),
+        )
         self.from_email = settings.brevo.sender_email or settings.admin_email
 
     def render_template(self, template_name: str, **context) -> str:
@@ -25,7 +31,9 @@ class EmailSender:
             logger.error(f"Failed to render template {template_name}: {e}")
             raise
 
-    def send_email_brevo(self, to_email: str, subject: str, body: str, is_html: bool = True) -> bool:
+    def send_email_brevo(
+        self, to_email: str, subject: str, body: str, is_html: bool = True
+    ) -> bool:
         """Send email using the Brevo transactional email API.
 
         Uses ``settings.brevo.sender_email`` (falling back to ``settings.admin_email``)
@@ -66,7 +74,7 @@ class EmailSender:
                 to=[SendTransacEmailRequestToItem(email=to_email)],
             )
 
-            logger.info(f"Email sent successfully to {to_email} via Brevo")
+            logger.info("Email sent successfully via Brevo")
             return True
         except ApiError as e:
             logger.error(f"Failed to send email via Brevo (API error {e.status_code}): {e}")
@@ -111,7 +119,8 @@ class EmailSender:
                 {
                     "title": news_item.title,
                     "summary": news_item.summary,
-                    "url": news_item.url,
+                    # Only http(s) links may reach the template's href.
+                    "url": safe_link(getattr(news_item, "url", None)) or "",
                     "category": category,
                     "source": getattr(news_item, "source", "Unknown"),
                     "news_type": news_type.value if hasattr(news_type, "value") else str(news_type),
@@ -167,7 +176,7 @@ class EmailSender:
             return self.send_email(user_email, subject, html_body, is_html=True)
 
         except Exception as e:
-            logger.error(f"Failed to send news digest to {user_email}: {e}")
+            logger.error(f"Failed to send news digest to {mask_email(user_email)}: {e}")
             return False
 
 
