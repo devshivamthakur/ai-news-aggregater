@@ -1,8 +1,11 @@
+import json
+import time
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 
 import feedparser
 
-from app.fetchers.base import fetch_feed_bytes
+from app.fetchers.base import REDDIT_HEADERS, fetch_feed_bytes
 from app.fetchers.models import BlogPost
 from app.logging.logger import logger, safe_log_text, safe_log_url
 from app.utils.url_security import safe_link
@@ -21,7 +24,26 @@ class RSSScraper:
         """Fetch RSS feed and return a list of posts from the last N hours."""
         logger.info("Fetching RSS from %s: %s", safe_log_text(source_name), safe_log_url(feed_url))
         try:
-            raw = fetch_feed_bytes(feed_url)
+            is_reddit = self._is_reddit_url(feed_url)
+            headers = REDDIT_HEADERS if is_reddit else None
+
+            # For Reddit, prefer the JSON listing endpoint: it's more reliable
+            # than RSS and avoids Reddit's aggressive RSS rate limiting/blocking.
+            if is_reddit:
+                posts = self._fetch_reddit_json(feed_url, source_name, hours=hours, limit=limit)
+                if posts:
+                    logger.info(
+                        "Successfully fetched %d posts from %s (reddit json)",
+                        len(posts),
+                        safe_log_text(source_name),
+                    )
+                    return posts
+                logger.warning(
+                    "Reddit JSON fetch returned no posts for %s, falling back to RSS",
+                    safe_log_text(source_name),
+                )
+
+            raw = fetch_feed_bytes(feed_url, headers=headers)
             if raw is None:
                 logger.warning("Could not retrieve RSS feed for %s", safe_log_text(source_name))
                 return []
@@ -98,6 +120,157 @@ class RSSScraper:
                 safe_log_text(e),
             )
             return []
+
+    def _is_reddit_url(self, url: str) -> bool:
+        host = (urlparse(url).hostname or "").lower()
+        return host == "reddit.com" or host.endswith(".reddit.com")
+
+    def _reddit_json_url(self, feed_url: str, limit: int) -> str:
+        """Convert a Reddit feed/subreddit URL to a JSON listing URL.
+
+        Accepts forms like:
+          https://www.reddit.com/r/foo/.rss
+          https://www.reddit.com/r/foo.rss
+          https://www.reddit.com/r/foo/
+          https://www.reddit.com/r/foo
+        Returns a /hot.json listing URL (real, current posts).
+        """
+        parsed = urlparse(feed_url)
+        # Normalize path: strip .rss/.xml suffix and trailing slashes
+        path = parsed.path or ""
+        for suffix in ("/.rss", ".rss", "/.xml", ".xml"):
+            if path.lower().endswith(suffix):
+                path = path[: -len(suffix)]
+                break
+        path = path.rstrip("/")
+        # If it's already a .json endpoint, keep it (just ensure limit).
+        if path.lower().endswith(".json"):
+            base = f"{parsed.scheme}://{parsed.netloc}{path}"
+        else:
+            # Default to /hot for "real" current posts.
+            base = f"{parsed.scheme}://{parsed.netloc}{path}/hot.json"
+        # raw_json=1 avoids HTML-escaped entities in titles/selftext.
+        sep = "&" if "?" in base else "?"
+        # Preserve existing query params (e.g. t=day) but ensure limit/raw_json.
+        query = parsed.query
+        params = f"{query}&" if query else ""
+        if "limit=" not in params.lower():
+            params += f"limit={max(1, min(limit, 100))}&"
+        if "raw_json=" not in params.lower():
+            params += "raw_json=1&"
+        return f"{base}?{params.rstrip('&')}"
+
+    def _fetch_reddit_json(
+        self,
+        feed_url: str,
+        source_name: str,
+        *,
+        hours: int,
+        limit: int,
+    ) -> list[BlogPost]:
+        """Fetch posts from Reddit's JSON listing endpoint.
+
+        This is more reliable than Reddit RSS (which is frequently rate-limited
+        or blocked for bot-like clients) and returns the real current posts.
+        """
+        json_url = self._reddit_json_url(feed_url, limit)
+        logger.info("Fetching Reddit JSON for %s: %s", safe_log_text(source_name), safe_log_url(json_url))
+
+        # Small polite delay to avoid hitting Reddit's rate limit when multiple
+        # subreddits are fetched close together.
+        time.sleep(1.0)
+
+        raw = fetch_feed_bytes(json_url, headers=REDDIT_HEADERS)
+        if raw is None:
+            return []
+
+        try:
+            payload = json.loads(raw)
+        except Exception as e:
+            logger.warning("Reddit JSON parse failed for %s: %s", safe_log_text(source_name), safe_log_text(e))
+            return []
+
+        children = (
+            payload.get("data", {}).get("children", [])
+            if isinstance(payload, dict)
+            else []
+        )
+
+        cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours)
+        posts: list[BlogPost] = []
+
+        for child in children:
+            try:
+                data = child.get("data", {}) if isinstance(child, dict) else {}
+                if not isinstance(data, dict):
+                    continue
+                # Skip stickied/mod posts and removed items.
+                if data.get("stickied"):
+                    continue
+
+                created = data.get("created_utc")
+                published_time = None
+                if created is not None:
+                    try:
+                        published_time = datetime.fromtimestamp(float(created), tz=timezone.utc)
+                    except (TypeError, ValueError, OSError):
+                        published_time = None
+
+                if published_time and published_time < cutoff_time:
+                    continue
+
+                title = (data.get("title") or "Untitled").strip()
+                # Prefer the discussion URL (permalink) so we link to the Reddit post.
+                permalink = data.get("permalink")
+                if permalink:
+                    link = safe_link(f"https://www.reddit.com{permalink}")
+                else:
+                    link = safe_link(data.get("url_overridden_by_dest") or data.get("url"))
+                if not link:
+                    continue
+
+                author = data.get("author")
+                if author:
+                    author = f"u/{author}"
+
+                # Content: selftext for text posts, else link/title.
+                selftext = (data.get("selftext") or "").strip()
+                content = selftext if selftext else (data.get("url_overridden_by_dest") or data.get("url") or title)
+
+                image_url = None
+                preview = data.get("preview")
+                if isinstance(preview, dict):
+                    images = preview.get("images")
+                    if isinstance(images, list) and images:
+                        source = images[0].get("source", {}) if isinstance(images[0], dict) else {}
+                        image_url = safe_link(source.get("url"))
+                if not image_url:
+                    thumb = data.get("thumbnail")
+                    if isinstance(thumb, str) and thumb.startswith("http"):
+                        image_url = safe_link(thumb)
+
+                posts.append(
+                    BlogPost(
+                        title=title,
+                        url=link,
+                        source=source_name,
+                        author=author,
+                        content=content,
+                        published_at=published_time or datetime.now(timezone.utc),
+                        image_url=image_url,
+                    )
+                )
+                if len(posts) >= limit:
+                    break
+            except Exception as entry_error:
+                logger.warning(
+                    "Skipping malformed Reddit entry for %s: %s",
+                    safe_log_text(source_name),
+                    safe_log_text(entry_error),
+                )
+                continue
+
+        return posts
 
     def fetch_multiple_feeds(self, feeds: dict, hours: int = 24, limit: int = 20) -> list[BlogPost]:
         """Fetch from multiple RSS feeds.
@@ -190,17 +363,6 @@ class RSSScraper:
 
         return None
 
+
 # Initialize scraper
 rss_scraper = RSSScraper()
-
-
-# if __name__ == "__main__":
-#     # Test fetching blogs
-#     try:
-#         openai_posts = fetch_openai_blog()
-#         print(f"Fetched {len(openai_posts)} posts from OpenAI Blog")
-
-#         anthropic_posts = fetch_anthropic_blog()
-#         print(f"Fetched {len(anthropic_posts)} posts from Anthropic Blog")
-#     except Exception as e:
-#         logger.error(f"Blog fetching failed: {e}")

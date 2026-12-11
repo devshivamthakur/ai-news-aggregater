@@ -16,7 +16,15 @@ DEFAULT_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36"
-    )
+    ),
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, */*;q=0.8",
+}
+
+# Reddit aggressively rate-limits generic/bot-like requests. Use a descriptive
+# UA and prefer the JSON listing endpoint (handled in RSSScraper) when possible.
+REDDIT_HEADERS = {
+    "User-Agent": "ai-news-aggregater/1.0 (RSS news reader; +https://github.com/devshivamthakur/ai-news-aggregater)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, */*;q=0.8",
 }
 
 
@@ -27,12 +35,16 @@ def safe_http_get(
     timeout: int = 20,
     max_bytes: int | None = None,
     max_redirects: int | None = None,
+    max_retries: int = 2,
 ) -> tuple[bytes, str]:
     """Fetch an HTTP(S) URL with SSRF and response-size protections.
 
     Every hop (the initial URL and each redirect target) is validated to be a
     public http(s) destination, redirects are followed manually, and the body
     is streamed with a hard byte cap so a hostile server cannot exhaust memory.
+
+    Retries transient 429 (rate limit) and 5xx responses a small number of
+    times, respecting ``Retry-After`` when present.
 
     Returns:
         ``(body_bytes, encoding)``.
@@ -51,49 +63,79 @@ def safe_http_get(
 
     for _ in range(max_redirects + 1):
         validate_public_http_url(current_url, resolve=True)
-        response = requests.get(
-            current_url,
-            headers=headers,
-            timeout=timeout,
-            allow_redirects=False,
-            stream=True,
-        )
-        try:
-            if 300 <= response.status_code < 400:
-                location = response.headers.get("location")
-                if not location:
-                    raise UnsafeUrlError("Redirect response without a Location header")
-                current_url = urljoin(current_url, location)
-                continue
+        for attempt in range(max_retries + 1):
+            response = requests.get(
+                current_url,
+                headers=headers,
+                timeout=timeout,
+                allow_redirects=False,
+                stream=True,
+            )
+            try:
+                if 300 <= response.status_code < 400:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise UnsafeUrlError("Redirect response without a Location header")
+                    current_url = urljoin(current_url, location)
+                    break  # follow redirect (outer loop)
 
-            response.raise_for_status()
-            content_length = response.headers.get("content-length")
-            if content_length:
-                try:
-                    if int(content_length) > max_bytes:
-                        raise UnsafeUrlError("Response is larger than the allowed limit")
-                except ValueError:
-                    pass
+                # Retry on rate limit / transient server errors.
+                if response.status_code == 429 or 500 <= response.status_code < 600:
+                    if attempt < max_retries:
+                        retry_after = response.headers.get("retry-after")
+                        delay = 2.0 * (attempt + 1)
+                        if retry_after:
+                            try:
+                                delay = min(float(retry_after), 10.0)
+                            except ValueError:
+                                pass
+                        logger.warning(
+                            "HTTP %s for %s; retrying in %.1fs (%s/%s)",
+                            response.status_code,
+                            safe_log_url(current_url),
+                            delay,
+                            attempt + 1,
+                            max_retries,
+                        )
+                        time.sleep(delay)
+                        continue
 
-            chunks: list[bytes] = []
-            total = 0
-            for chunk in response.iter_content(chunk_size=64 * 1024):
-                if not chunk:
-                    continue
-                total += len(chunk)
-                if total > max_bytes:
-                    raise UnsafeUrlError("Response exceeded the allowed size while streaming")
-                if time.monotonic() > deadline:
-                    raise UnsafeUrlError("Response exceeded the time budget")
-                chunks.append(chunk)
-            return b"".join(chunks), response.encoding or "utf-8"
-        finally:
-            response.close()
+                response.raise_for_status()
+                content_length = response.headers.get("content-length")
+                if content_length:
+                    try:
+                        if int(content_length) > max_bytes:
+                            raise UnsafeUrlError("Response is larger than the allowed limit")
+                    except ValueError:
+                        pass
+
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in response.iter_content(chunk_size=64 * 1024):
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise UnsafeUrlError("Response exceeded the allowed size while streaming")
+                    if time.monotonic() > deadline:
+                        raise UnsafeUrlError("Response exceeded the time budget")
+                    chunks.append(chunk)
+                return b"".join(chunks), response.encoding or "utf-8"
+            finally:
+                response.close()
+        else:
+            # exhausted retries without a `break` (redirect) or return
+            continue
 
     raise UnsafeUrlError("Too many redirects")
 
 
-def fetch_feed_bytes(url: str, *, timeout: int = 20) -> str | None:
+def fetch_feed_bytes(
+    url: str,
+    *,
+    timeout: int = 20,
+    headers: dict[str, str] | None = None,
+) -> str | None:
     """Fetch a feed's raw content as text.
 
     Performs the HTTP request ourselves (instead of letting feedparser do it)
@@ -107,7 +149,7 @@ def fetch_feed_bytes(url: str, *, timeout: int = 20) -> str | None:
     Returns the decoded body, or ``None`` on failure.
     """
     try:
-        body, encoding = safe_http_get(url, timeout=timeout)
+        body, encoding = safe_http_get(url, timeout=timeout, headers=headers)
         try:
             return body.decode(encoding, errors="replace")
         except LookupError:
