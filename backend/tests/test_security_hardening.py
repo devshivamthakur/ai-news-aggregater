@@ -100,3 +100,26 @@ def test_category_lookup_treats_like_wildcards_literally():
 def test_cache_keys_are_namespaced():
     cache = RedisCache()
     assert cache.generate_key("news_list", 1).startswith(f"{RedisCache.NAMESPACE}:")
+
+
+def test_pooler_disables_prepared_statements(monkeypatch):
+    from app.storage.db import _connect_args
+
+    monkeypatch.delenv("DB_PREPARE_THRESHOLD", raising=False)
+    pooler = "postgresql://user:pass@pooler.example.com:6543/postgres"
+    assert _connect_args(pooler) == {"prepare_threshold": None}
+    assert _connect_args("postgresql://user:pass@db.example.com:5432/app") == {}
+    assert _connect_args("sqlite:///local.db") == {}
+
+
+def test_prepare_threshold_can_be_overridden(monkeypatch):
+    from app.storage.db import _connect_args
+
+    monkeypatch.setenv("DB_PREPARE_THRESHOLD", "none")
+    assert _connect_args("postgresql://u:p@db.example.com:5432/app") == {
+        "prepare_threshold": None
+    }
+    monkeypatch.setenv("DB_PREPARE_THRESHOLD", "3")
+    assert _connect_args("postgresql://u:p@db.example.com:5432/app") == {
+        "prepare_threshold": 3
+    }

@@ -1,5 +1,6 @@
 import os
 from collections.abc import Iterator
+from urllib.parse import urlsplit
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -7,6 +8,35 @@ from sqlalchemy.pool import QueuePool
 
 from app.config.settings import settings
 from app.logging.logger import logger
+
+
+def _connect_args(url: str) -> dict:
+    """Build driver-specific connection options from the database URL.
+
+    Transaction-mode poolers (PgBouncer, Supabase's port 6543) reuse one
+    server connection across clients and do not support psycopg's server-side
+    prepared statements; leaving them enabled causes intermittent
+    ``DuplicatePreparedStatement`` errors. Preparation is disabled for those
+    URLs, and can be overridden with ``DB_PREPARE_THRESHOLD`` (``none`` or an
+    integer).
+    """
+    if not url.startswith("postgresql"):
+        return {}
+
+    args: dict = {}
+    parsed = urlsplit(url)
+    is_transaction_pooler = parsed.port == 6543 or "pooler" in (parsed.hostname or "")
+    if is_transaction_pooler:
+        args["prepare_threshold"] = None
+
+    override = os.getenv("DB_PREPARE_THRESHOLD")
+    if override is not None and override.strip():
+        value = override.strip().lower()
+        args["prepare_threshold"] = (
+            None if value in {"none", "off", "false", "0"} else int(value)
+        )
+    return args
+
 
 engine = create_engine(
     settings.database_url,
@@ -17,6 +47,7 @@ engine = create_engine(
     pool_timeout=settings.database.pool_timeout,
     pool_recycle=settings.database.pool_recycle,
     pool_pre_ping=True,  # Verify connections before using them
+    connect_args=_connect_args(settings.database_url),
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
