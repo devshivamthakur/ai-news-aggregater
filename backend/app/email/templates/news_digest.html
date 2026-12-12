@@ -3,31 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>AI Pulse — Your brief for {{ digest_date }}</title>
 <style>
+  :root {
+    color-scheme: light dark;
+    supported-color-schemes: light dark;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #f6f5f1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1c1f1c; -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f6f5f1;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: #1c1f1c;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
   .wrapper { max-width: 640px; margin: 0 auto; padding: 28px 16px 40px; }
 
   /* Top bar */
-  .topbar { text-align: center; font-size: 12px; color: #7a807a; margin-bottom: 14px; }
+  .topbar { text-align: center; font-size: 12px; color: #7a807a; margin-bottom: 14px; line-height: 1.6; }
   .topbar a { color: #2f6f56; text-decoration: underline; }
 
   /* Header */
-  .header { background: linear-gradient(180deg, #1f5c45 0%, #1a4f3b 100%); border-radius: 20px; padding: 36px 32px 30px; margin-bottom: 18px; }
+  .header {
+    background: linear-gradient(180deg, #1f5c45 0%, #1a4f3b 100%);
+    border-radius: 20px;
+    padding: 36px 32px 30px;
+    margin-bottom: 18px;
+  }
   .eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #dce85a; margin-bottom: 14px; }
   .header-logo { font-size: 32px; font-weight: 700; color: #f7f8f4; letter-spacing: -0.3px; line-height: 1.1; margin-bottom: 10px; font-family: Georgia, 'Times New Roman', serif; }
   .header-logo span { color: #dce85a; font-style: italic; }
   .header-date { color: #c9ddd3; font-size: 13px; letter-spacing: 0.2px; }
   .header-greeting { color: #edf4f0; font-size: 16px; line-height: 1.7; margin-top: 18px; max-width: 440px; }
   .header-rule { height: 1px; background: rgba(255,255,255,0.16); margin: 22px 0 18px; }
-  .header-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .header-note { color: #c9ddd3; font-size: 13px; }
+  .header-footer { display: block; }
+  .header-note { color: #c9ddd3; font-size: 13px; line-height: 1.6; }
   .header-cta { display: inline-block; background: #dce85a; color: #1a4f3b !important; font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 10px; text-decoration: none; }
 
   /* Stats bar */
-  .stats-bar { display: flex; gap: 10px; margin-bottom: 24px; }
-  .stat-pill { flex: 1; background: #ffffff; border-radius: 14px; padding: 16px 14px; text-align: center; border: 1px solid #e6e4de; }
+  .stats-bar { width: 100%; margin-bottom: 24px; font-size: 0; text-align: center; }
+  .stat-pill {
+    display: inline-block;
+    width: 31%;
+    min-width: 90px;
+    vertical-align: top;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    border: 1px solid #e6e4de;
+    margin: 0 1% 8px;
+    font-size: 14px;
+  }
   .stat-number { font-size: 24px; font-weight: 700; color: #1f5c45; line-height: 1; font-family: Georgia, 'Times New Roman', serif; }
   .stat-label { font-size: 11px; color: #6b716c; text-transform: uppercase; letter-spacing: 0.7px; margin-top: 6px; }
 
@@ -35,11 +66,17 @@
   .section-label { font-size: 11px; font-weight: 700; color: #2f6f56; text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 14px; padding-left: 2px; }
 
   /* Article card */
-  .article-card { background: #ffffff; border-radius: 16px; padding: 22px; margin-bottom: 12px; border: 1px solid #e6e4de; }
+  .article-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 12px;
+    border: 1px solid #e6e4de;
+  }
   .article-meta { margin-bottom: 10px; line-height: 1.8; }
   .source-badge { display: inline-block; background: #eef6f2; color: #1f5c45; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; margin-right: 6px; margin-bottom: 4px; }
   .category-badge { display: inline-block; background: #f7f7f2; color: #555e52; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; border: 1px solid #eceae5; margin-right: 6px; margin-bottom: 4px; }
-  .reading-time { color: #7a807a; font-size: 12px; }
+  .reading-time { color: #7a807a; font-size: 12px; white-space: nowrap; }
   .article-title { font-size: 20px; font-weight: 700; color: #1c1f1c; margin-bottom: 10px; line-height: 1.35; font-family: Georgia, 'Times New Roman', serif; }
   .article-title a { color: inherit; text-decoration: none; }
   .article-title a:hover { color: #1f5c45; }
@@ -68,25 +105,120 @@
   .footer-brand { font-size: 16px; font-weight: 700; color: #1f5c45; font-family: Georgia, 'Times New Roman', serif; margin-bottom: 8px; }
   .footer p { font-size: 12px; color: #7a807a; line-height: 1.8; }
   .footer a { color: #2f6f56; text-decoration: underline; }
-  .footer-links { margin-top: 10px; font-size: 12px; }
+  .footer-links { margin-top: 10px; font-size: 12px; line-height: 1.9; }
   .footer-links a { color: #2f6f56; text-decoration: underline; margin: 0 6px; }
+  .footer-links .sep { color: #9aa19a; }
 
   @media (max-width: 480px) {
-    .wrapper { padding: 16px 12px 28px; }
-    .header { padding: 28px 22px; }
-    .header-logo { font-size: 28px; }
-    .header-footer { flex-direction: column; align-items: flex-start; }
-    .stats-bar { gap: 8px; }
-    .stat-pill { padding: 14px 8px; }
-    .stat-number { font-size: 22px; }
-    .article-card { padding: 18px; }
-    .article-title { font-size: 18px; }
-    .cta-card { padding: 22px 18px; }
+    .wrapper { padding: 16px 12px 28px !important; }
+    .header { padding: 28px 20px !important; border-radius: 18px !important; }
+    .header-logo { font-size: 28px !important; }
+    .header-greeting { font-size: 15px !important; }
+    .stats-bar { margin-bottom: 20px !important; }
+    .stat-pill { width: 30% !important; min-width: 0 !important; padding: 14px 6px !important; margin: 0 1% 6px !important; }
+    .stat-number { font-size: 22px !important; }
+    .stat-label { font-size: 10px !important; letter-spacing: 0.4px !important; }
+    .article-card { padding: 18px !important; border-radius: 14px !important; }
+    .article-title { font-size: 18px !important; }
+    .article-summary { font-size: 14px !important; }
+    .cta-card { padding: 22px 18px !important; }
+    .cta-title { font-size: 20px !important; }
   }
+
+  /* Dark mode (Apple Mail, iOS Mail, some Android clients) */
+  @media (prefers-color-scheme: dark) {
+    body, .body-bg {
+      background: #121614 !important;
+      color: #e8ece8 !important;
+    }
+    .wrapper { background: #121614 !important; }
+    .topbar { color: #9aa39b !important; }
+    .topbar a { color: #8fd3b3 !important; }
+
+    .header {
+      background: linear-gradient(180deg, #1a4f3b 0%, #163f31 100%) !important;
+    }
+    .header-note { color: #c9ddd3 !important; }
+    .header-date { color: #c9ddd3 !important; }
+    .header-greeting { color: #edf4f0 !important; }
+
+    .stat-pill {
+      background: #1c211e !important;
+      border-color: #2e3733 !important;
+    }
+    .stat-number { color: #9be0bf !important; }
+    .stat-label { color: #a6b1aa !important; }
+
+    .section-label { color: #8fd3b3 !important; }
+
+    .article-card {
+      background: #1c211e !important;
+      border-color: #2e3733 !important;
+    }
+    .source-badge {
+      background: #22312a !important;
+      color: #a7e6c8 !important;
+    }
+    .category-badge {
+      background: #252a28 !important;
+      color: #c7d0ca !important;
+      border-color: #3a4440 !important;
+    }
+    .reading-time { color: #a0aaa3 !important; }
+    .article-title { color: #f0f4f1 !important; }
+    .article-title a { color: #f0f4f1 !important; }
+    .article-summary { color: #c2cbc5 !important; }
+    .tag {
+      background: #262d2a !important;
+      color: #b8c3bc !important;
+    }
+    .relevance-label { color: #a0aaa3 !important; }
+    .relevance-bar { background: #333c38 !important; }
+    .read-more {
+      background: #2f7a5d !important;
+      color: #ffffff !important;
+    }
+
+    .cta-card {
+      background: #1c211e !important;
+      border-color: #2e3733 !important;
+    }
+    .cta-eyebrow { color: #8fd3b3 !important; }
+    .cta-title { color: #f0f4f1 !important; }
+    .cta-text { color: #c2cbc5 !important; }
+    .cta-button {
+      background: #2f7a5d !important;
+      color: #ffffff !important;
+    }
+
+    .divider { background: #2e3733 !important; }
+    .footer-brand { color: #9be0bf !important; }
+    .footer p { color: #9aa39b !important; }
+    .footer a, .footer-links a { color: #8fd3b3 !important; }
+    .footer-links .sep { color: #6f7a74 !important; }
+  }
+
+  /* Outlook.com dark mode */
+  [data-ogsc] body, [data-ogsb] body { background: #121614 !important; color: #e8ece8 !important; }
+  [data-ogsc] .article-card, [data-ogsb] .article-card,
+  [data-ogsc] .stat-pill, [data-ogsb] .stat-pill,
+  [data-ogsc] .cta-card, [data-ogsb] .cta-card {
+    background: #1c211e !important;
+    border-color: #2e3733 !important;
+  }
+  [data-ogsc] .article-title, [data-ogsb] .article-title,
+  [data-ogsc] .cta-title, [data-ogsb] .cta-title { color: #f0f4f1 !important; }
+  [data-ogsc] .article-summary, [data-ogsb] .article-summary,
+  [data-ogsc] .cta-text, [data-ogsb] .cta-text,
+  [data-ogsc] .footer p, [data-ogsb] .footer p { color: #c2cbc5 !important; }
+  [data-ogsc] .stat-number, [data-ogsb] .stat-number,
+  [data-ogsc] .footer-brand, [data-ogsb] .footer-brand { color: #9be0bf !important; }
+  [data-ogsc] .read-more, [data-ogsb] .read-more,
+  [data-ogsc] .cta-button, [data-ogsb] .cta-button { background: #2f7a5d !important; color: #ffffff !important; }
 </style>
 </head>
-<body>
-<div class="wrapper">
+<body class="body-bg" style="margin:0; padding:0; background-color:#f6f5f1;">
+<div class="wrapper" style="background-color:#f6f5f1;">
 
   {% if frontend_url %}
   <div class="topbar">
@@ -103,9 +235,6 @@
     <div class="header-rule"></div>
     <div class="header-footer">
       <div class="header-note">A calm, skimmable brief — picked for you.</div>
-      {% if frontend_url %}
-      <a class="header-cta" href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer">Visit website →</a>
-      {% endif %}
     </div>
   </div>
 
@@ -140,13 +269,13 @@
     <div class="relevance-wrap">
       <div class="relevance-label">Relevance {{ (article.relevance_score * 100) | int }}%</div>
       <div class="relevance-bar">
-        <div class="relevance-fill" style="width: {{ (article.relevance_score * 100) | int }}%"></div>
+        <div class="relevance-fill" style="width: {{ (article.relevance_score * 100) | int }}%;"></div>
       </div>
     </div>
     {% endif %}
 
     <div class="article-title">
-      {% if article.url %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}
+      {% if article.url %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}
     </div>
 
     {% if article.summary %}
@@ -163,13 +292,13 @@
 
     {% if article.url %}
       {% if article.news_type == "article" %}
-      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read full article →</a>
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Read full article →</a>
       {% elif article.news_type == "blog_post" %}
-      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read the post →</a>
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Read the post →</a>
       {% elif article.news_type == "video" %}
-      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Watch the video →</a>
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Watch the video →</a>
       {% else %}
-      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer">Read more →</a>
+      <a href="{{ article.url }}" class="read-more" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Read more →</a>
       {% endif %}
     {% endif %}
 
@@ -181,7 +310,7 @@
     <div class="cta-eyebrow">More on AI Pulse</div>
     <div class="cta-title">Want the full picture?</div>
     <div class="cta-text">Browse all the latest AI news, videos, and trending repos in one place.</div>
-    <a class="cta-button" href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer">Explore AI Pulse →</a>
+    <a class="cta-button" href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Explore AI Pulse →</a>
   </div>
   {% endif %}
 
@@ -194,8 +323,8 @@
     {% if frontend_url %}
     <div class="footer-links">
       <a href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer">Visit website</a>
-      {% if preferences_url %}&nbsp;·&nbsp;<a href="{{ preferences_url }}" target="_blank" rel="noopener noreferrer">Manage preferences</a>{% endif %}
-      {% if unsubscribe_url %}&nbsp;·&nbsp;<a href="{{ unsubscribe_url }}" target="_blank" rel="noopener noreferrer">Unsubscribe</a>{% endif %}
+      {% if preferences_url %}<span class="sep">&nbsp;·&nbsp;</span><a href="{{ preferences_url }}" target="_blank" rel="noopener noreferrer">Manage preferences</a>{% endif %}
+      {% if unsubscribe_url %}<span class="sep">&nbsp;·&nbsp;</span><a href="{{ unsubscribe_url }}" target="_blank" rel="noopener noreferrer">Unsubscribe</a>{% endif %}
     </div>
     {% else %}
     <p style="margin-top: 6px;">Made for quiet mornings.</p>
