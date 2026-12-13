@@ -286,8 +286,13 @@ class Settings(BaseModel):
     # Digest delivery scaling (for large subscriber bases, e.g. 100k+ users).
     # Max parallel Brevo API calls opened at once.
     digest_max_concurrency: int = int(os.getenv("DIGEST_MAX_CONCURRENCY", "10"))
-    # Hard cap on articles included in one user's digest.
+    # Hard cap on articles included in one user's digest, regardless of the
+    # user's own preference (DIGEST_MAX_ARTICLES is a safety ceiling).
     digest_max_articles: int = int(os.getenv("DIGEST_MAX_ARTICLES", "50"))
+    # Stories per digest for users who never picked a preference.
+    digest_default_max_articles: int = int(
+        os.getenv("DIGEST_DEFAULT_MAX_ARTICLES", "10")
+    )
     # Users sent per Brevo API call (one call is reused for the chunk).
     digest_batch_size: int = int(os.getenv("DIGEST_BATCH_SIZE", "200"))
     # Subscribers fetched from the DB per page (keyset pagination).

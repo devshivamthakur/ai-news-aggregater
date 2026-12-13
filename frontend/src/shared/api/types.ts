@@ -6,6 +6,7 @@ export interface User {
   status: string;
   digest_subscribed: boolean;
   digest_frequency: string;
+  digest_max_articles: number;
   interests: string[];
   email_verified: boolean;
   last_login_at: string | null;

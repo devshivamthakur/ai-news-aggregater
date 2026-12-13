@@ -83,3 +83,48 @@ def test_register_duplicate_email(client: TestClient):
     body = {"email": "dup@example.com", "password": "secretpass1", "name": "Dup User"}
     assert client.post("/api/v1/register", json=body).status_code == 200
     assert client.post("/api/v1/register", json=body).status_code == 409
+
+
+def _register_and_token(client: TestClient, email: str) -> str:
+    r = client.post(
+        "/api/v1/register",
+        json={"email": email, "password": "secretpass1", "name": "Digest User"},
+    )
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+def test_digest_max_articles_default_update_and_persist(client: TestClient):
+    token = _register_and_token(client, "digest@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    me = client.get("/api/v1/me", headers=headers)
+    assert me.status_code == 200
+    assert me.json()["digest_max_articles"] == 10
+
+    updated = client.patch(
+        "/api/v1/me/subscription",
+        headers=headers,
+        json={"digest_max_articles": 5},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["digest_max_articles"] == 5
+
+    # Survives a fresh read (it was committed, not just echoed back).
+    assert client.get("/api/v1/me", headers=headers).json()["digest_max_articles"] == 5
+
+
+@pytest.mark.parametrize("value", [0, -1, 51])
+def test_digest_max_articles_out_of_range_rejected(client: TestClient, value: int):
+    token = _register_and_token(client, f"range{value}@example.com")
+    r = client.patch(
+        "/api/v1/me/subscription",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"digest_max_articles": value},
+    )
+    assert r.status_code == 422
+
+
+def test_digest_max_articles_requires_auth(client: TestClient):
+    r = client.patch("/api/v1/me/subscription", json={"digest_max_articles": 5})
+    assert r.status_code == 401

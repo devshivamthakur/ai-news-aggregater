@@ -26,6 +26,8 @@ LocalEmailStr = Annotated[str, AfterValidator(_email_local_ok)]
 MAX_PASSWORD_BYTES = 72
 MAX_INTERESTS = 50
 MAX_INTEREST_LENGTH = 100
+# Mirrors the DIGEST_MAX_ARTICLES ceiling enforced by the pipeline.
+MAX_DIGEST_ARTICLES = 50
 
 
 def _bcrypt_password_ok(v: str) -> str:
@@ -99,6 +101,7 @@ class UserMeOut(BaseModel):
     status: str
     digest_subscribed: bool
     digest_frequency: str
+    digest_max_articles: int
     interests: list[str]
     email_verified: bool
     last_login_at: datetime | None = None
@@ -121,6 +124,7 @@ class UserUpdate(BaseModel):
 class SubscriptionUpdate(BaseModel):
     digest_subscribed: bool | None = None
     digest_frequency: str | None = Field(None, max_length=20)
+    digest_max_articles: int | None = Field(None, ge=1, le=MAX_DIGEST_ARTICLES)
 
 
 class PasswordChange(BaseModel):

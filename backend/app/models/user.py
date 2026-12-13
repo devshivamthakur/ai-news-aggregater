@@ -93,6 +93,9 @@ class User(Base):
     interests = Column(JSON, default=list)  # List of category strings
     digest_subscribed = Column(Boolean, default=True, nullable=False)
     digest_frequency = Column(String(20), default="daily")  # daily, weekly, instant
+    # Stories per digest email. Bounded by DIGEST_MAX_ARTICLES at send time;
+    # existing rows get the server default (10) from the Alembic migration.
+    digest_max_articles = Column(Integer, default=10, nullable=False)
     preferred_language = Column(String(10), default="en")
 
     # Security

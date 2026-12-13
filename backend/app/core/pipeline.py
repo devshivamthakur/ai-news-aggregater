@@ -6,6 +6,8 @@ import asyncio
 import types
 from datetime import datetime, timezone
 
+from sqlalchemy.exc import IntegrityError
+
 from app.config.settings import settings
 from app.email.sender import email_sender
 from app.fetchers.blog_fetcher import rss_scraper
@@ -13,7 +15,7 @@ from app.fetchers.github_fetcher import github_scraper
 from app.fetchers.models import BlogPost, ChannelVideo, RepoItem
 from app.fetchers.video_fetcher import youtube_scraper
 from app.logging.logger import logger, mask_email, safe_log_text
-from app.models import NewsType
+from app.models import DigestDelivery, NewsType
 from app.processors.content_analyzer import ContentAnalyzerInstance
 from app.services.ingestion_source_service import IngestionSourceService
 from app.storage.cache import cache
@@ -308,6 +310,8 @@ def _store_news_items(
                             source=news_record.source,
                             url=news_record.url,
                             news_type=news_record.news_type,
+                            published_at=news_record.published_at,
+                            created_at=news_record.created_at,
                         )
                     )
                     logger.info("Stored news id=%s", news_record.id)
@@ -392,15 +396,126 @@ async def _send_emails_to_users(
     await asyncio.gather(*tasks, return_exceptions=True)
 
 
+# Ranking weights for one digest item (sum = 1.0). There is no stored LLM
+# relevance score yet, so rank on the signals we do have.
+_INTEREST_MATCH_WEIGHT = 0.45
+_RECENCY_WEIGHT = 0.45
+_SUMMARY_WEIGHT = 0.10
+_RECENCY_DECAY_HOURS = 24 * 7
+
+
+def _as_utc(value: datetime | None) -> datetime | None:
+    """Treat naive DB timestamps as UTC (SQLite returns them naive)."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _relevance_score(news_item, interests: set[str], now: datetime) -> float:
+    """Heuristic relevance of one item for a user, normalized to [0, 1]."""
+    score = 0.0
+    category = getattr(news_item, "category", None) or ""
+    if interests and category.casefold() in interests:
+        score += _INTEREST_MATCH_WEIGHT
+
+    published = _as_utc(
+        getattr(news_item, "published_at", None)
+        or getattr(news_item, "created_at", None)
+    )
+    if published is not None:
+        age_hours = max(0.0, (now - published).total_seconds() / 3600)
+        score += _RECENCY_WEIGHT * max(0.0, 1.0 - age_hours / _RECENCY_DECAY_HOURS)
+
+    if getattr(news_item, "summary", None):
+        score += _SUMMARY_WEIGHT
+    return round(min(score, 1.0), 3)
+
+
+def _rank_digest_candidates(
+    candidates: list, user_interests: list[str]
+) -> list[tuple[float, object]]:
+    """Score and sort digest candidates best-first.
+
+    Returns ``(score, item)`` pairs ordered by relevance, breaking ties by
+    newest id so the digest is deterministic.
+    """
+    interests = {i.casefold() for i in user_interests or []}
+    now = datetime.now(timezone.utc)
+    scored = [(_relevance_score(item, interests, now), item) for item in candidates]
+    scored.sort(
+        key=lambda pair: (pair[0], getattr(pair[1], "id", 0) or 0), reverse=True
+    )
+    return scored
+
+
+def _digest_limit_for_user(user) -> int:
+    """Stories per email for this user, bounded by the hard cap."""
+    preference = (
+        getattr(user, "digest_max_articles", None)
+        or settings.digest_default_max_articles
+    )
+    return max(1, min(int(preference), int(settings.digest_max_articles)))
+
+
+def _already_delivered_ids(db, user_id: int, news_ids: list[int]) -> set[int]:
+    """Which of ``news_ids`` were already emailed to this user."""
+    if not news_ids:
+        return set()
+    rows = (
+        db.query(DigestDelivery.news_id)
+        .filter(
+            DigestDelivery.user_id == user_id,
+            DigestDelivery.news_id.in_(news_ids),
+        )
+        .all()
+    )
+    return {row[0] for row in rows}
+
+
+def _record_deliveries(db, user_id: int, news_ids: list[int]) -> None:
+    """Persist that these items were emailed, so they are never resent.
+
+    The unique ``(user_id, news_id)`` constraint keeps this idempotent. If a
+    concurrent run inserted one of the rows first, the bulk insert fails as a
+    whole, so fall back to inserting row by row and skipping duplicates.
+    """
+    if not news_ids:
+        return
+    sent_at = datetime.now(timezone.utc)
+    db.add_all(
+        [
+            DigestDelivery(user_id=user_id, news_id=news_id, sent_at=sent_at)
+            for news_id in news_ids
+        ]
+    )
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        for news_id in news_ids:
+            db.add(
+                DigestDelivery(user_id=user_id, news_id=news_id, sent_at=sent_at)
+            )
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+
+
 def _send_email_to_user(
     user,
     news_by_category: dict,
 ) -> None:
-    """Send email to a single user, filtered to their interests.
+    """Send one user's digest: fresh items only, ranked, capped.
 
     ``news_by_category`` is a pre-built category->items index so matching is
-    O(interests) per user instead of O(total_news).
+    O(interests) per user instead of O(total_news). Items already delivered to
+    this user are skipped, and successful sends are recorded so a rerun or an
+    overlapping aggregation never emails the same story twice.
     """
+    db = SessionLocal()
     try:
         # Normalize once: duplicates would otherwise duplicate every matching
         # article in the digest, multiplying shared CPU/email work.
@@ -415,24 +530,59 @@ def _send_email_to_user(
             matched = [n for items in news_by_category.values() for n in items]
             matched = list({n.id: n for n in matched}.values())
 
-        matched = matched[: settings.digest_max_articles]
-        user_news = email_sender.build_digest_articles(matched, user_interests)
-
-        if user_news:
+        # Never email the same story to the same user twice.
+        delivered = _already_delivered_ids(db, user.id, [item.id for item in matched])
+        fresh = [item for item in matched if item.id not in delivered]
+        if not fresh:
             logger.info(
-                "Sending %s news items to %s", len(user_news), mask_email(user.email)
+                "No fresh news for user %s (all %s item(s) already sent)",
+                mask_email(user.email),
+                len(matched),
             )
-            email_sender.send_news_digest(
-                user_email=user.email,
-                user_name=user.name or user.email.split("@")[0],
-                articles=user_news,
-                user_interests=user_interests,
-            )
-        else:
+            return
+
+        limit = _digest_limit_for_user(user)
+        ranked = _rank_digest_candidates(fresh, user_interests)[:limit]
+        selected_ids = [item.id for _score, item in ranked]
+        scores = {item.id: score for score, item in ranked}
+        user_news = email_sender.build_digest_articles(
+            [item for _score, item in ranked], user_interests, scores
+        )
+
+        if not user_news:
             logger.info("No matching news for user %s", mask_email(user.email))
+            return
+
+        logger.info(
+            "Sending %s of %s fresh news items to %s",
+            len(user_news),
+            len(fresh),
+            mask_email(user.email),
+        )
+        success = email_sender.send_news_digest(
+            user_email=user.email,
+            user_name=user.name or user.email.split("@")[0],
+            articles=user_news,
+            user_interests=user_interests,
+            more_count=max(0, len(fresh) - len(user_news)),
+        )
+
+        if success:
+            try:
+                _record_deliveries(db, user.id, selected_ids)
+            except Exception as e:
+                logger.error(
+                    "Failed to record digest deliveries for %s: %s",
+                    mask_email(user.email),
+                    safe_log_text(e),
+                )
 
     except Exception as e:
-        logger.error("Failed to send email to %s: %s", mask_email(user.email), safe_log_text(e))
+        logger.error(
+            "Failed to send email to %s: %s", mask_email(user.email), safe_log_text(e)
+        )
+    finally:
+        db.close()
 
 
 async def _deliver_digests(stored_news: list) -> None:
@@ -441,6 +591,10 @@ async def _deliver_digests(stored_news: list) -> None:
     Subscribers are streamed from the DB in pages and processed in chunks so
     memory stays flat and Brevo API calls are capped regardless of user count.
     """
+    if not stored_news:
+        logger.info("No new news stored this run; skipping digest delivery")
+        return
+
     page_size = settings.digest_user_page_size
     batch_size = settings.digest_batch_size
 

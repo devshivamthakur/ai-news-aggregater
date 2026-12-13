@@ -98,6 +98,7 @@
   .cta-title { font-size: 22px; font-weight: 700; color: #1c1f1c; font-family: Georgia, 'Times New Roman', serif; margin-bottom: 8px; line-height: 1.3; }
   .cta-text { font-size: 14px; color: #5a625c; line-height: 1.7; margin-bottom: 16px; }
   .cta-button { display: inline-block; background: #1f5c45; color: #ffffff !important; font-size: 14px; font-weight: 700; padding: 12px 22px; border-radius: 10px; text-decoration: none; }
+  .more-note { font-size: 13px; color: #2f6f56; background: #eef6f2; border: 1px solid #d8e9e0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.6; }
 
   /* Footer */
   .divider { height: 1px; background: #e3e1da; margin: 24px 0 20px; }
@@ -190,6 +191,11 @@
       background: #2f7a5d !important;
       color: #ffffff !important;
     }
+    .more-note {
+      background: #22312a !important;
+      border-color: #33473d !important;
+      color: #a7e6c8 !important;
+    }
 
     .divider { background: #2e3733 !important; }
     .footer-brand { color: #9be0bf !important; }
@@ -215,6 +221,11 @@
   [data-ogsc] .footer-brand, [data-ogsb] .footer-brand { color: #9be0bf !important; }
   [data-ogsc] .read-more, [data-ogsb] .read-more,
   [data-ogsc] .cta-button, [data-ogsb] .cta-button { background: #2f7a5d !important; color: #ffffff !important; }
+  [data-ogsc] .more-note, [data-ogsb] .more-note {
+    background: #22312a !important;
+    border-color: #33473d !important;
+    color: #a7e6c8 !important;
+  }
 </style>
 </head>
 <body class="body-bg" style="margin:0; padding:0; background-color:#f6f5f1;">
@@ -309,6 +320,9 @@
   <div class="cta-card">
     <div class="cta-eyebrow">More on AI Pulse</div>
     <div class="cta-title">Want the full picture?</div>
+    {% if more_count %}
+    <div class="more-note">{{ more_count }} more stor{{ 'y' if more_count == 1 else 'ies' }} matching your interests {{ 'is' if more_count == 1 else 'are' }} waiting for you.</div>
+    {% endif %}
     <div class="cta-text">Browse all the latest AI news, videos, and trending repos in one place.</div>
     <a class="cta-button" href="{{ frontend_url }}" target="_blank" rel="noopener noreferrer" style="color:#ffffff !important; text-decoration:none;">Explore AI Pulse →</a>
   </div>

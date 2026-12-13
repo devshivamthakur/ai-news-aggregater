@@ -97,18 +97,26 @@ class EmailSender:
         """
         return self.send_email_brevo(to_email, subject, body, is_html)
 
-    def build_digest_articles(self, news_items: list, user_interests: list[str]) -> list[dict]:
+    def build_digest_articles(
+        self,
+        news_items: list,
+        user_interests: list[str],
+        scores: dict[int, float] | None = None,
+    ) -> list[dict]:
         """Filter news items to a user's interests and serialize for the template.
 
         Args:
             news_items: Iterable of News ORM objects (or objects with the
                 expected attributes).
             user_interests: List of category strings the user is interested in.
+            scores: Optional map of news id -> relevance score (0..1) computed
+                by the digest ranker and rendered as a bar in the email.
 
             Returns:
                 List of article dicts matching the user's interests. If the user
                 has no interests, all items are returned (unfiltered).
         """
+        scores = scores or {}
         articles: list[dict] = []
         for news_item in news_items:
             category = getattr(news_item, "category", None)
@@ -124,13 +132,14 @@ class EmailSender:
                     "category": category,
                     "source": getattr(news_item, "source", "Unknown"),
                     "news_type": news_type.value if hasattr(news_type, "value") else str(news_type),
+                    "relevance_score": scores.get(getattr(news_item, "id", None)),
                 }
             )
         return articles
 
     def send_news_digest(self, user_email: str, user_name: str, articles: list[dict],
                         user_interests: list[str], unsubscribe_url: str = "",
-                        preferences_url: str = "") -> bool:
+                        preferences_url: str = "", more_count: int = 0) -> bool:
         """Send personalized news digest email.
 
         Args:
@@ -140,6 +149,8 @@ class EmailSender:
             user_interests: List of user interests
             unsubscribe_url: URL for unsubscribing
             preferences_url: URL for managing preferences
+            more_count: Stories that matched but didn't fit this email; the
+                template links to the web feed for them.
 
         Returns:
             True if successful, False otherwise
@@ -168,6 +179,7 @@ class EmailSender:
                 'unsubscribe_url': unsubscribe_url,
                 'preferences_url': preferences_url,
                 'frontend_url': frontend_url,
+                'more_count': max(0, int(more_count or 0)),
             }
 
             # Render template

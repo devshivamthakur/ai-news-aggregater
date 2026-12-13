@@ -55,8 +55,7 @@ def _reconcile_orphaned_revision(connection) -> None:
                         should_reset = True
 
         if should_reset:
-            with connection.begin():
-                connection.execute(text("DELETE FROM alembic_version"))
+            connection.execute(text("DELETE FROM alembic_version"))
     except Exception:
         pass
 
@@ -84,6 +83,12 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         _reconcile_orphaned_revision(connection)
+        # The reconciliation queries autobegin a transaction. End it before
+        # configuring the migration context: otherwise Alembic treats it as an
+        # external transaction, never commits, and the version-table update is
+        # rolled back when the connection closes (DDL on SQLite is not
+        # transactional, so the schema would change while the version stays).
+        connection.commit()
 
         context.configure(connection=connection, target_metadata=target_metadata)
 

@@ -33,6 +33,24 @@ from app.models import User, UserRole, UserStatus
 router = APIRouter()
 
 
+def _user_me_out(user: User) -> UserMeOut:
+    """Serialize a user for the /me endpoints (single source of truth)."""
+    return UserMeOut(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        role=user.role.value,
+        status=user.status.value,
+        digest_subscribed=bool(user.digest_subscribed),
+        digest_frequency=user.digest_frequency,
+        digest_max_articles=int(user.digest_max_articles or 10),
+        interests=list(user.interests) if user.interests is not None else [],
+        email_verified=user.email_verified,
+        last_login_at=user.last_login_at,
+        created_at=user.created_at,
+    )
+
+
 @router.post("/register", response_model=TokenPairOut, tags=["auth"])
 @limiter.limit(AUTH_LIMIT)
 def register(
@@ -167,19 +185,7 @@ def refresh_token(
 @router.get("/me", response_model=UserMeOut, tags=["auth"])
 def me(user: Annotated[User, Depends(get_current_user)]) -> UserMeOut:
     """Get current user profile."""
-    return UserMeOut(
-        id=user.id,
-        email=user.email,
-        name=user.name,
-        role=user.role.value,
-        status=user.status.value,
-        digest_subscribed=bool(user.digest_subscribed),
-        digest_frequency=user.digest_frequency,
-        interests=list(user.interests) if user.interests is not None else [],
-        email_verified=user.email_verified,
-        last_login_at=user.last_login_at,
-        created_at=user.created_at,
-    )
+    return _user_me_out(user)
 
 
 @router.patch("/me", response_model=UserMeOut, tags=["auth"])
@@ -200,19 +206,7 @@ def update_profile(
     db.commit()
     db.refresh(user)
 
-    return UserMeOut(
-        id=user.id,
-        email=user.email,
-        name=user.name,
-        role=user.role.value,
-        status=user.status.value,
-        digest_subscribed=bool(user.digest_subscribed),
-        digest_frequency=user.digest_frequency,
-        interests=list(user.interests) if user.interests is not None else [],
-        email_verified=user.email_verified,
-        last_login_at=user.last_login_at,
-        created_at=user.created_at,
-    )
+    return _user_me_out(user)
 
 
 @router.patch("/me/subscription", response_model=UserMeOut, tags=["auth"])
@@ -226,24 +220,14 @@ def update_subscription(
         user.digest_subscribed = body.digest_subscribed
     if body.digest_frequency is not None:
         user.digest_frequency = body.digest_frequency
+    if body.digest_max_articles is not None:
+        user.digest_max_articles = body.digest_max_articles
 
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    return UserMeOut(
-        id=user.id,
-        email=user.email,
-        name=user.name,
-        role=user.role.value,
-        status=user.status.value,
-        digest_subscribed=bool(user.digest_subscribed),
-        digest_frequency=user.digest_frequency,
-        interests=list(user.interests) if user.interests is not None else [],
-        email_verified=user.email_verified,
-        last_login_at=user.last_login_at,
-        created_at=user.created_at,
-    )
+    return _user_me_out(user)
 
 
 @router.post("/me/change-password", tags=["auth"])

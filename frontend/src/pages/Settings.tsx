@@ -136,6 +136,22 @@ export default function SettingsPage() {
     }
   };
 
+  /** Stories per brief: 1–50 on the API, default 10. */
+  const handleDigestLimit = async (limit: number) => {
+    if (!user || user.digest_max_articles === limit) return;
+    setPending(`digest-limit-${limit}`);
+    try {
+      await api.patch<User>("/me/subscription", { digest_max_articles: limit });
+      await refreshUser();
+      toast.success(`Brief set to ${limit} stories`);
+    } catch (err) {
+      const apiError = err as ApiError;
+      toast.error(apiError.detail || "Failed to update brief size");
+    } finally {
+      setPending(null);
+    }
+  };
+
   const handleAddSource = async (e: React.FormEvent) => {
     e.preventDefault();
     setPending("add-source");
@@ -290,11 +306,45 @@ export default function SettingsPage() {
               />
             </div>
             {user?.digest_subscribed && (
-              <div className="mt-4 flex items-center gap-2 border-t border-stone-100 pt-4 text-sm text-stone-500">
-                <Bell className="h-4 w-4 text-brand-500" />
-                Arrives{" "}
-                <span className="font-medium text-stone-900">{user?.digest_frequency || "daily"}</span>
-              </div>
+              <>
+                <div className="mt-4 flex items-center gap-2 border-t border-stone-100 pt-4 text-sm text-stone-500">
+                  <Bell className="h-4 w-4 text-brand-500" />
+                  Arrives{" "}
+                  <span className="font-medium text-stone-900">{user?.digest_frequency || "daily"}</span>
+                </div>
+                <div className="mt-4 border-t border-stone-100 pt-4">
+                  <p className="font-medium text-stone-900">Stories per brief</p>
+                  <p className="mb-3 text-sm text-stone-500">
+                    Keep it short, or get more of what matters. The rest is always on the web.
+                  </p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Stories per brief">
+                    {Array.from(
+                      new Set([5, 10, 15, 25, user?.digest_max_articles ?? 10])
+                    )
+                      .sort((a, b) => a - b)
+                      .map((limit) => {
+                        const active = (user?.digest_max_articles ?? 10) === limit;
+                        return (
+                          <button
+                            key={limit}
+                            type="button"
+                            onClick={() => handleDigestLimit(limit)}
+                            disabled={pending === `digest-limit-${limit}`}
+                            aria-pressed={active}
+                            className={cn(
+                              "rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 disabled:opacity-60",
+                              active
+                                ? "bg-brand-700 text-white shadow-soft"
+                                : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                            )}
+                          >
+                            {limit}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </div>
