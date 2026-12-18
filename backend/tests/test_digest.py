@@ -521,6 +521,13 @@ def test_template_declares_and_styles_dark_mode():
     # Outlook.com dark mode also covers the new note.
     assert "[data-ogsc] .more-note" in html
 
+    # The header keeps a solid background-color fallback (light and dark):
+    # some dark-mode engines cannot parse gradients, treat the header as
+    # background-less and darken its light text until it is unreadable.
+    assert 'style="background-color:#1a4f3b;"' in html
+    assert "background-color: #1a4f3b;" in html
+    assert "background-color: #163f31 !important;" in html
+
 
 def test_template_has_mobile_breakpoint_for_iphone():
     html = _render_digest()

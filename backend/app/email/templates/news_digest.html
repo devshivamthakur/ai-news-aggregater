@@ -29,7 +29,8 @@
 
   /* Header */
   .header {
-    background: linear-gradient(180deg, #1f5c45 0%, #1a4f3b 100%);
+    background-color: #1a4f3b;
+    background-image: linear-gradient(180deg, #1f5c45 0%, #1a4f3b 100%);
     border-radius: 20px;
     padding: 36px 32px 30px;
     margin-bottom: 18px;
@@ -137,7 +138,8 @@
     .topbar a { color: #8fd3b3 !important; }
 
     .header {
-      background: linear-gradient(180deg, #1a4f3b 0%, #163f31 100%) !important;
+      background-color: #163f31 !important;
+      background-image: linear-gradient(180deg, #1a4f3b 0%, #163f31 100%) !important;
     }
     .header-note { color: #c9ddd3 !important; }
     .header-date { color: #c9ddd3 !important; }
@@ -206,26 +208,54 @@
 
   /* Outlook.com dark mode */
   [data-ogsc] body, [data-ogsb] body { background: #121614 !important; color: #e8ece8 !important; }
+  [data-ogsc] .wrapper, [data-ogsb] .wrapper { background: #121614 !important; }
+  [data-ogsc] .topbar, [data-ogsb] .topbar { color: #9aa39b !important; }
+  [data-ogsc] .topbar a, [data-ogsb] .topbar a { color: #8fd3b3 !important; }
+  [data-ogsc] .header, [data-ogsb] .header {
+    background-color: #163f31 !important;
+    background-image: linear-gradient(180deg, #1a4f3b 0%, #163f31 100%) !important;
+  }
+  [data-ogsc] .eyebrow, [data-ogsb] .eyebrow { color: #dce85a !important; }
+  [data-ogsc] .header-logo, [data-ogsb] .header-logo { color: #f7f8f4 !important; }
+  [data-ogsc] .header-logo span, [data-ogsb] .header-logo span { color: #dce85a !important; }
+  [data-ogsc] .header-date, [data-ogsb] .header-date,
+  [data-ogsc] .header-note, [data-ogsb] .header-note { color: #c9ddd3 !important; }
+  [data-ogsc] .header-greeting, [data-ogsb] .header-greeting { color: #edf4f0 !important; }
+  [data-ogsc] .header-rule, [data-ogsb] .header-rule { background: rgba(255,255,255,0.16) !important; }
   [data-ogsc] .article-card, [data-ogsb] .article-card,
   [data-ogsc] .stat-pill, [data-ogsb] .stat-pill,
   [data-ogsc] .cta-card, [data-ogsb] .cta-card {
     background: #1c211e !important;
     border-color: #2e3733 !important;
   }
+  [data-ogsc] .stat-number, [data-ogsb] .stat-number,
+  [data-ogsc] .footer-brand, [data-ogsb] .footer-brand { color: #9be0bf !important; }
+  [data-ogsc] .stat-label, [data-ogsb] .stat-label { color: #a6b1aa !important; }
+  [data-ogsc] .section-label, [data-ogsb] .section-label { color: #8fd3b3 !important; }
+  [data-ogsc] .source-badge, [data-ogsb] .source-badge { background: #22312a !important; color: #a7e6c8 !important; }
+  [data-ogsc] .category-badge, [data-ogsb] .category-badge { background: #252a28 !important; color: #c7d0ca !important; border-color: #3a4440 !important; }
+  [data-ogsc] .reading-time, [data-ogsb] .reading-time { color: #a0aaa3 !important; }
   [data-ogsc] .article-title, [data-ogsb] .article-title,
+  [data-ogsc] .article-title a, [data-ogsb] .article-title a,
   [data-ogsc] .cta-title, [data-ogsb] .cta-title { color: #f0f4f1 !important; }
   [data-ogsc] .article-summary, [data-ogsb] .article-summary,
   [data-ogsc] .cta-text, [data-ogsb] .cta-text,
   [data-ogsc] .footer p, [data-ogsb] .footer p { color: #c2cbc5 !important; }
-  [data-ogsc] .stat-number, [data-ogsb] .stat-number,
-  [data-ogsc] .footer-brand, [data-ogsb] .footer-brand { color: #9be0bf !important; }
+  [data-ogsc] .tag, [data-ogsb] .tag { background: #262d2a !important; color: #b8c3bc !important; }
+  [data-ogsc] .relevance-label, [data-ogsb] .relevance-label { color: #a0aaa3 !important; }
+  [data-ogsc] .relevance-bar, [data-ogsb] .relevance-bar { background: #333c38 !important; }
   [data-ogsc] .read-more, [data-ogsb] .read-more,
   [data-ogsc] .cta-button, [data-ogsb] .cta-button { background: #2f7a5d !important; color: #ffffff !important; }
+  [data-ogsc] .cta-eyebrow, [data-ogsb] .cta-eyebrow { color: #8fd3b3 !important; }
   [data-ogsc] .more-note, [data-ogsb] .more-note {
     background: #22312a !important;
     border-color: #33473d !important;
     color: #a7e6c8 !important;
   }
+  [data-ogsc] .divider, [data-ogsb] .divider { background: #2e3733 !important; }
+  [data-ogsc] .footer a, [data-ogsb] .footer a,
+  [data-ogsc] .footer-links a, [data-ogsb] .footer-links a { color: #8fd3b3 !important; }
+  [data-ogsc] .footer-links .sep, [data-ogsb] .footer-links .sep { color: #6f7a74 !important; }
 </style>
 </head>
 <body class="body-bg" style="margin:0; padding:0; background-color:#f6f5f1;">
@@ -238,7 +268,7 @@
   {% endif %}
 
   <!-- Header -->
-  <div class="header">
+  <div class="header" style="background-color:#1a4f3b;">
     <div class="eyebrow">Your personal news brief</div>
     <div class="header-logo">AI <span>Pulse</span></div>
     <div class="header-date">{{ digest_date }}{% if timezone %} &nbsp;·&nbsp; {{ timezone }}{% endif %}</div>
