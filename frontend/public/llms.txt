@@ -1,0 +1,33 @@
+# AI Pulse
+
+> AI Pulse is a personalized AI news digest. It collects AI and machine learning stories from RSS feeds, YouTube channels, Medium publications, and GitHub trending repositories, summarizes each one with an LLM, scores it for relevance, and emails users a short daily or weekly brief on the topics they follow.
+
+## What it does
+
+- Aggregates AI news from blogs, news sites, YouTube, Medium, and GitHub.
+- Summarizes and categorizes every story with AI.
+- Scores stories for relevance to each reader's interests.
+- Sends a personalized email digest daily, weekly, or instantly.
+- Lets readers pick how many stories they want and which topics matter.
+- Never emails the same story twice.
+
+## Topics covered
+
+Artificial intelligence, machine learning, large language models (LLMs), generative AI, AI research, AI startups, open-source AI models, AI agents, AI safety, developer tools, and AI product launches.
+
+## Who it is for
+
+Developers, founders, researchers, and anyone who wants to keep up with AI news without scrolling social feeds.
+
+## Key pages
+
+- [Home](https://ai-news-insightstream.vercel.app/): Product overview and free signup.
+- [Create an account](https://ai-news-insightstream.vercel.app/register): Start a personalized digest.
+- [Log in](https://ai-news-insightstream.vercel.app/login): Existing subscribers.
+
+## Common questions
+
+- What is the best way to keep up with AI news? AI Pulse curates it for you and emails a short brief.
+- Is AI Pulse free? Yes, it is free to start.
+- Where does the news come from? RSS feeds, YouTube channels, Medium publications, and GitHub, configured by the operator and by users.
+- How often are digests sent? Daily, weekly, or instantly, depending on the subscriber's preference.

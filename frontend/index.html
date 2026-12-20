@@ -5,11 +5,122 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1f5c45" />
-    <meta name="description" content="AI Pulse reads hundreds of stories every day and sends you a short, friendly brief on the topics you love." />
+
+    <!-- Primary SEO -->
+    <title>AI Pulse — Personalized AI News Digest &amp; Daily Brief</title>
+    <meta
+      name="description"
+      content="AI Pulse aggregates the latest AI news from RSS feeds, YouTube, Medium, and GitHub, summarizes it with AI, and emails you a personalized daily digest."
+    />
+    <meta
+      name="keywords"
+      content="AI news aggregator, AI news digest, AI newsletter, artificial intelligence news, machine learning news, generative AI news, LLM news, AI research news, daily AI briefing, personalized news digest, curated AI news, AI news email, tech news aggregator, RSS news digest, AI news for developers, AI news for founders, AI startup news, YouTube AI channels, Medium AI publications, GitHub AI trending, best AI news aggregator, how to keep up with AI news, AI news summary service, AI Pulse"
+    />
+    <meta name="author" content="AI Pulse" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <link rel="canonical" href="https://ai-news-insightstream.vercel.app/" />
+    <link rel="alternate" type="text/plain" href="https://ai-news-insightstream.vercel.app/llms.txt" title="llms.txt" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI Pulse" />
+    <meta property="og:title" content="AI Pulse — Personalized AI News Digest" />
+    <meta
+      property="og:description"
+      content="A short, friendly AI news brief built from RSS, YouTube, Medium, and GitHub, delivered to your inbox on your schedule."
+    />
+    <meta property="og:url" content="https://ai-news-insightstream.vercel.app/" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="AI Pulse — Personalized AI News Digest" />
+    <meta
+      name="twitter:description"
+      content="The latest AI news from RSS, YouTube, Medium, and GitHub, summarized and emailed to you as a personal digest."
+    />
+
+    <!-- Structured data for search and answer engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://ai-news-insightstream.vercel.app/#organization",
+            "name": "AI Pulse",
+            "url": "https://ai-news-insightstream.vercel.app/",
+            "logo": "https://ai-news-insightstream.vercel.app/favicon.svg"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://ai-news-insightstream.vercel.app/#website",
+            "url": "https://ai-news-insightstream.vercel.app/",
+            "name": "AI Pulse",
+            "description": "Personalized AI news digest and daily brief.",
+            "publisher": { "@id": "https://ai-news-insightstream.vercel.app/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://ai-news-insightstream.vercel.app/#app",
+            "name": "AI Pulse",
+            "url": "https://ai-news-insightstream.vercel.app/",
+            "applicationCategory": "NewsApplication",
+            "operatingSystem": "Web",
+            "description": "AI news aggregator that collects stories from RSS feeds, YouTube channels, Medium publications, and GitHub trending repositories, summarizes them with AI, and sends a personalized email digest.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "publisher": { "@id": "https://ai-news-insightstream.vercel.app/#organization" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://ai-news-insightstream.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does the summary work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We read each story and turn it into a short, plain-language summary — just the key points. No jargon, no clickbait."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I choose when I get emails?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Pick daily, weekly or instant, and change it anytime from your settings. You're always in control."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What kinds of sources do you follow?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Blogs, news sites, video channels and newsletters. You can even add your own favorites so nothing important is missed."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is my information kept private?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Always. We never sell or share your data, we don't run ads, and you can delete your account at any time."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-    <title>AI Pulse — Your personal news brief</title>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,7 @@
+# AI Pulse
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /settings
+
+Sitemap: https://ai-news-insightstream.vercel.app/sitemap.xml
