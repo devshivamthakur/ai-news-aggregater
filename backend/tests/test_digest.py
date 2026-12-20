@@ -286,11 +286,12 @@ def test_next_digest_only_contains_new_items(db, fake_sender):
 # ---------------------------------------------------------------------------
 
 
-def _candidate(news_id, *, category="AI", hours_ago=1, summary="s"):
+def _candidate(news_id, *, category="AI", hours_ago=1, summary="s", source="Test Source"):
     return types.SimpleNamespace(
         id=news_id,
         category=category,
         summary=summary,
+        source=source,
         published_at=datetime.now(timezone.utc) - timedelta(hours=hours_ago),
         created_at=datetime.now(timezone.utc) - timedelta(hours=hours_ago),
     )
@@ -321,6 +322,62 @@ def test_ranking_handles_naive_timestamps():
     ranked = pipeline._rank_digest_candidates([item], ["AI"])
 
     assert 0.0 <= ranked[0][0] <= 1.0
+
+
+# ---------------------------------------------------------------------------
+# Source diversity
+# ---------------------------------------------------------------------------
+
+
+def _ranked(items, interests=("AI",)):
+    return pipeline._rank_digest_candidates(items, list(interests))
+
+
+def test_selection_does_not_let_one_source_fill_the_digest():
+    items = [_candidate(i, hours_ago=0) for i in range(1, 11)]
+    items.append(_candidate(99, hours_ago=5, source="Other Channel"))
+
+    selected = pipeline._select_diverse_candidates(_ranked(items), 10)
+
+    sources = [item.source for _score, item in selected]
+    assert len(selected) == 10
+    assert "Other Channel" in sources
+
+
+def test_selection_caps_a_dominant_source_while_others_have_supply():
+    items = [_candidate(i, hours_ago=0, source="Big Channel") for i in range(1, 21)]
+    items += [_candidate(100 + i, hours_ago=2, source="Small Channel") for i in range(5)]
+
+    selected = pipeline._select_diverse_candidates(_ranked(items), 10)
+
+    counts = {}
+    for _score, item in selected:
+        counts[item.source] = counts.get(item.source, 0) + 1
+    # ceil(10 / 2 sources) = 5, so even the dominant source is capped.
+    assert counts == {"Big Channel": 5, "Small Channel": 5}
+
+
+def test_selection_matches_top_n_for_a_single_source():
+    items = [_candidate(i, hours_ago=i) for i in range(1, 6)]
+
+    ranked = _ranked(items)
+    selected = pipeline._select_diverse_candidates(ranked, 3)
+
+    assert [item.id for _score, item in selected] == [item.id for _score, item in ranked[:3]]
+
+
+def test_selection_keeps_score_order_within_a_source():
+    items = [_candidate(i, hours_ago=i) for i in range(1, 6)]
+
+    selected = pipeline._select_diverse_candidates(_ranked(items), 5)
+
+    scores = [score for score, _item in selected]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_selection_handles_empty_and_zero_limit():
+    assert pipeline._select_diverse_candidates([], 10) == []
+    assert pipeline._select_diverse_candidates(_ranked([_candidate(1)]), 0) == []
 
 
 # ---------------------------------------------------------------------------

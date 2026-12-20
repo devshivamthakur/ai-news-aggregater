@@ -450,6 +450,67 @@ def _rank_digest_candidates(
     return scored
 
 
+def _select_diverse_candidates(
+    ranked: list[tuple[float, object]], limit: int
+) -> list[tuple[float, object]]:
+    """Pick up to ``limit`` items from ``ranked`` without one source dominating.
+
+    A plain top-N lets a single prolific channel fill the whole digest, so
+    equally relevant sources never appear. Selection runs in three passes:
+
+    1. Reserve one slot for the best item of every source (best sources first).
+    2. Fill the remaining slots by score, capping each source at
+       ``ceil(limit / source_count)`` so no channel takes the whole digest.
+    3. If the cap still leaves empty slots, fill them by score regardless.
+
+    ``ranked`` is best-first (see :func:`_rank_digest_candidates`), so each
+    source's queue is already ordered and the result stays deterministic.
+    """
+    if limit <= 0 or not ranked:
+        return []
+
+    by_source: dict[str, list[tuple[float, object]]] = {}
+    for score, item in ranked:
+        key = getattr(item, "source", None) or "Unknown"
+        by_source.setdefault(key, []).append((score, item))
+
+    per_source_cap = max(1, (limit + len(by_source) - 1) // len(by_source))
+    counts: dict[str, int] = dict.fromkeys(by_source, 0)
+    selected: list[tuple[float, object]] = []
+
+    # Pass 1: one guaranteed seat per source, strongest source first.
+    for key, queue in by_source.items():
+        if len(selected) >= limit:
+            break
+        selected.append(queue.pop(0))
+        counts[key] += 1
+
+    # Pass 2: best remaining items, respecting the per-source cap.
+    leftovers = sorted(
+        ((score, item, key) for key, queue in by_source.items() for score, item in queue),
+        key=lambda entry: (entry[0], getattr(entry[1], "id", 0) or 0),
+        reverse=True,
+    )
+    remaining = []
+    for score, item, key in leftovers:
+        if len(selected) >= limit:
+            remaining.append((score, item, key))
+            continue
+        if counts[key] < per_source_cap:
+            selected.append((score, item))
+            counts[key] += 1
+        else:
+            remaining.append((score, item, key))
+
+    # Pass 3: every source hit the cap but slots are still open.
+    for score, item, _key in remaining:
+        if len(selected) >= limit:
+            break
+        selected.append((score, item))
+
+    return selected
+
+
 def _digest_limit_for_user(user) -> int:
     """Stories per email for this user, bounded by the hard cap."""
     preference = (
@@ -542,11 +603,12 @@ def _send_email_to_user(
             return
 
         limit = _digest_limit_for_user(user)
-        ranked = _rank_digest_candidates(fresh, user_interests)[:limit]
-        selected_ids = [item.id for _score, item in ranked]
-        scores = {item.id: score for score, item in ranked}
+        ranked = _rank_digest_candidates(fresh, user_interests)
+        selected = _select_diverse_candidates(ranked, limit)
+        selected_ids = [item.id for _score, item in selected]
+        scores = {item.id: score for score, item in selected}
         user_news = email_sender.build_digest_articles(
-            [item for _score, item in ranked], user_interests, scores
+            [item for _score, item in selected], user_interests, scores
         )
 
         if not user_news:
